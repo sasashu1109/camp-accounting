@@ -1,0 +1,2096 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>合宿会計マネージャー | サークル幹事のための精算アプリ</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Noto Sans JP -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans JP', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* スクロールバーのカスタマイズとモバイル操作性の向上 */
+    body {
+      -webkit-tap-highlight-color: transparent;
+      background-color: #f8fafc;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.2s ease-out forwards;
+    }
+    /* トグルスイッチ用 */
+    .toggle-checkbox:checked {
+      right: 0;
+      border-color: #4f46e5;
+    }
+    .toggle-checkbox:checked + .toggle-label {
+      background-color: #4f46e5;
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased pb-24 md:pb-12">
+
+  <!-- ==================== ヘッダー ==================== -->
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200 shadow-sm">
+    <div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+          <!-- カメラ＆電卓モチーフアイコン -->
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 id="header-camp-title" class="text-base sm:text-lg font-bold text-slate-900 truncate">写真サークル合宿会計</h1>
+          <p class="text-[11px] text-slate-500 truncate">自動保存中・維持費0円クライアントアプリ</p>
+        </div>
+      </div>
+
+      <!-- ヘッダーアクション -->
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button onclick="openSettingsModal()" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition active:scale-95">
+          <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+          </svg>
+          <span class="hidden sm:inline">設定・データ</span>
+          <span class="sm:hidden">設定</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- PC用 上部タブナビゲーション -->
+    <nav class="hidden md:block border-t border-slate-100 bg-white">
+      <div class="max-w-5xl mx-auto px-4 flex gap-1" id="desktop-nav">
+        <!-- JSで描画 -->
+      </div>
+    </nav>
+  </header>
+
+  <!-- ==================== メインコンテンツ ==================== -->
+  <main class="max-w-5xl mx-auto px-3 sm:px-4 pt-4 sm:pt-6">
+    <!-- サンプルデータバナー（サンプル利用時のみ表示） -->
+    <div id="sample-banner" class="hidden mb-4 bg-indigo-50 border border-indigo-200 rounded-2xl p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="flex items-start gap-2.5">
+        <span class="text-indigo-600 mt-0.5 shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+          </svg>
+        </span>
+        <div class="text-xs sm:text-sm text-indigo-900">
+          <p class="font-bold">お試しサンプルデータ表示中</p>
+          <p class="text-indigo-700 mt-0.5">お風呂あり/なし・欠席者の観光代4,300円免除・立て替え・当日財布管理を体験できます。</p>
+        </div>
+      </div>
+      <button onclick="confirmResetBlank()" class="shrink-0 px-3.5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl shadow-sm transition active:scale-95">
+        まっさらから開始（春合宿用）
+      </button>
+    </div>
+
+    <!-- 各タブの中身を描画するコンテナ -->
+    <div id="app-content" class="animate-fade-in"></div>
+  </main>
+
+  <!-- ==================== スマホ用 下部固定タブナビゲーション ==================== -->
+  <nav class="md:hidden fixed bottom-0 left-0 right-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200 pb-safe shadow-[0_-2px_10px_rgba(0,0,0,0.04)]">
+    <div class="grid grid-cols-5 h-16" id="mobile-nav">
+      <!-- JSで描画 -->
+    </div>
+  </nav>
+
+  <!-- ==================== 各種モーダル ==================== -->
+  <!-- 汎用モーダルオーバーレイ -->
+  <div id="modal-overlay" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 overflow-y-auto">
+    <div id="modal-container" class="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-2xl shadow-2xl max-h-[92vh] flex flex-col overflow-hidden animate-fade-in">
+      <!-- JSで中身を差し替え -->
+    </div>
+  </div>
+
+  <!-- 画像拡大モーダル -->
+  <div id="image-modal" onclick="closeImageModal()" class="fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 cursor-zoom-out">
+    <div class="relative max-w-2xl w-full flex flex-col items-center">
+      <button onclick="closeImageModal()" class="self-end mb-2 px-3 py-1.5 bg-white/20 hover:bg-white/30 text-white rounded-full text-xs font-bold">✕ 閉じる</button>
+      <img id="image-modal-src" src="" alt="領収書拡大" class="max-h-[80vh] w-auto rounded-xl shadow-2xl border border-white/20">
+      <p id="image-modal-caption" class="text-white/90 text-sm mt-3 font-medium"></p>
+    </div>
+  </div>
+
+  <!-- トースト通知 -->
+  <div id="toast-container" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none flex flex-col items-center gap-2 w-[90%] max-w-sm"></div>
+
+  <!-- JSONインポート用隠しinput -->
+  <input type="file" id="json-import-input" accept="application/json" class="hidden" onchange="handleJsonImport(event)">
+
+  <!-- ==================== アプリケーションロジック ==================== -->
+  <script>
+    // =========================================================================
+    // 定数・初期設定
+    // =========================================================================
+    const STORAGE_KEY = 'photo_circle_camp_accounting_v1';
+
+    const TABS = [
+      { id: 'members', label: '名簿・集金', shortLabel: '名簿', icon: `<path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/>` },
+      { id: 'expenses', label: '支出・領収書', shortLabel: '支出', icon: `<path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>` },
+      { id: 'advances', label: '立て替え', shortLabel: '立て替え', icon: `<path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/>` },
+      { id: 'wallet', label: '当日財布', shortLabel: '当日財布', icon: `<path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/>` },
+      { id: 'settlement', label: '欠席・精算', shortLabel: '精算', icon: `<path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/>` },
+    ];
+
+    const CATEGORIES = [
+      { id: 'lodging', label: '宿泊費', color: 'bg-blue-100 text-blue-700' },
+      { id: 'transport', label: '交通・レンタカー', color: 'bg-emerald-100 text-emerald-700' },
+      { id: 'sightseeing', label: '観光・入園料', color: 'bg-amber-100 text-amber-700' },
+      { id: 'bath_food', label: 'お風呂・飲食', color: 'bg-rose-100 text-rose-700' },
+      { id: 'other', label: 'その他・備品', color: 'bg-slate-100 text-slate-700' },
+    ];
+
+    // =========================================================================
+    // サンプルデータ生成（お風呂あり/なし、欠席者の観光代4,300円免除、ETC二重計上防止、立て替え、当日財布）
+    // =========================================================================
+    function createSampleData() {
+      const today = getTodayStr();
+      return {
+        campName: '写真サークル 春合宿（サンプル）',
+        isSample: true,
+        defaultFee: 20000,
+        roundingUnit: 100, // 1, 10, 100
+        actualWalletCash: 16200, // 当日財布の実際の中身（初期は理論値と一致させておく）
+        members: [
+          { id: 'm1', name: '田中（幹事）', expectedFee: 20000, collected: true, collectedDate: '2026-03-01', paymentMethod: '現金', status: 'attending', refunded: false },
+          { id: 'm2', name: '佐藤', expectedFee: 20000, collected: true, collectedDate: '2026-03-02', paymentMethod: 'PayPay', status: 'attending', refunded: false },
+          { id: 'm3', name: '鈴木', expectedFee: 20000, collected: true, collectedDate: '2026-03-02', paymentMethod: '現金', status: 'attending', refunded: false },
+          { id: 'm4', name: '高橋', expectedFee: 20000, collected: true, collectedDate: '2026-03-03', paymentMethod: '振込', status: 'attending', refunded: false },
+          { id: 'm5', name: '伊藤', expectedFee: 20000, collected: true, collectedDate: '2026-03-04', paymentMethod: 'PayPay', status: 'attending', refunded: false },
+          { id: 'm6', name: '渡辺（当日欠席）', expectedFee: 20000, collected: true, collectedDate: '2026-03-01', paymentMethod: '現金', status: 'absent', refunded: false },
+          { id: 'm7', name: '山本', expectedFee: 20000, collected: false, collectedDate: '', paymentMethod: '現金', status: 'attending', refunded: false },
+        ],
+        expenses: [
+          {
+            id: 'e1',
+            date: '2026-03-10',
+            title: '宿泊費（1泊2日・6名分＋キャンセル料一部）',
+            amount: 54000,
+            category: 'lodging',
+            payerType: 'camp_cash',
+            payerMemberId: '',
+            advanceSettled: false,
+            advanceSettledDate: '',
+            isDayCash: true,
+            splitMode: 'attendees',
+            targetMemberIds: [],
+            memo: '宿の領収書確認済み',
+            receiptImage: ''
+          },
+          {
+            id: 'e2',
+            date: '2026-03-10',
+            title: 'レンタカー代（ETC代込み）',
+            amount: 24000,
+            category: 'transport',
+            payerType: 'member_advance',
+            payerMemberId: 'm2',
+            advanceSettled: false,
+            advanceSettledDate: '',
+            isDayCash: false,
+            splitMode: 'all',
+            targetMemberIds: [],
+            memo: '⚠️ 下見・当日のETC代込み確認済み（二重計上注意！）',
+            receiptImage: ''
+          },
+          {
+            id: 'e3',
+            date: '2026-03-11',
+            title: '観光施設パック（参加者6名 × 4,300円）',
+            amount: 25800,
+            category: 'sightseeing',
+            payerType: 'camp_cash',
+            payerMemberId: '',
+            advanceSettled: false,
+            advanceSettledDate: '',
+            isDayCash: true,
+            splitMode: 'attendees', // 欠席者の渡辺さんは自動除外！
+            targetMemberIds: [],
+            memo: '欠席者分はキャンセルできたため参加者のみで割り勘',
+            receiptImage: ''
+          },
+          {
+            id: 'e4',
+            date: '2026-03-11',
+            title: '日帰り温泉（お風呂入った4名 × 1,000円）',
+            amount: 4000,
+            category: 'bath_food',
+            payerType: 'camp_cash',
+            payerMemberId: '',
+            advanceSettled: false,
+            advanceSettledDate: '',
+            isDayCash: true,
+            splitMode: 'custom',
+            targetMemberIds: ['m1', 'm2', 'm3', 'm5'], // 高橋・山本・渡辺は入っていない
+            memo: 'タオル持参、入湯税込み',
+            receiptImage: ''
+          },
+          {
+            id: 'e5',
+            date: '2026-03-11',
+            title: 'ガソリン代（満タン返し）',
+            amount: 5600,
+            category: 'transport',
+            payerType: 'member_advance',
+            payerMemberId: 'm3',
+            advanceSettled: false,
+            advanceSettledDate: '',
+            isDayCash: false,
+            splitMode: 'attendees',
+            targetMemberIds: [],
+            memo: 'ENEOS領収書あり',
+            receiptImage: ''
+          },
+          {
+            id: 'e6',
+            date: '2026-03-09',
+            title: '宿キャンセル料（渡辺さん分）',
+            amount: 3000,
+            category: 'lodging',
+            payerType: 'camp_cash',
+            payerMemberId: '',
+            advanceSettled: false,
+            advanceSettledDate: '',
+            isDayCash: false,
+            splitMode: 'custom',
+            targetMemberIds: ['m6'], // 欠席者個人の負担
+            memo: '前日キャンセル規定30%分',
+            receiptImage: ''
+          }
+        ],
+        walletWithdrawals: [
+          { id: 'w1', date: '2026-03-10', memo: 'ゆうちょATM引き出し（当日用）', amount: 80000 },
+          { id: 'w2', date: '2026-03-11', memo: 'コンビニATM追加引き出し', amount: 20000 },
+        ]
+      };
+    }
+
+    function createBlankData() {
+      return {
+        campName: '春合宿 会計管理',
+        isSample: false,
+        defaultFee: 20000,
+        roundingUnit: 100,
+        actualWalletCash: '',
+        members: [],
+        expenses: [],
+        walletWithdrawals: []
+      };
+    }
+
+    // =========================================================================
+    // アプリ状態管理
+    // =========================================================================
+    let state = loadState();
+    let currentTab = 'members';
+    let expandedMemberIds = {}; // 精算タブの内訳展開状態
+    let tempReceiptBase64 = ''; // 支出モーダル内の一時画像データ
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.members) && Array.isArray(parsed.expenses)) {
+            return parsed;
+          }
+        }
+      } catch (e) {
+        console.error('データの読み込みに失敗しました:', e);
+      }
+      return createSampleData();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.error('保存エラー:', e);
+        showToast('容量上限のため保存できませんでした。領収書画像を減らしてください。', 'error');
+      }
+    }
+
+    // =========================================================================
+    // ユーティリティ関数
+    // =========================================================================
+    function generateId(prefix = 'id') {
+      return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+    }
+
+    function getTodayStr() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function formatYen(num) {
+      const n = Math.round(Number(num) || 0);
+      return n.toLocaleString('ja-JP') + '円';
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function getCategoryInfo(catId) {
+      return CATEGORIES.find(c => c.id === catId) || CATEGORIES[CATEGORIES.length - 1];
+    }
+
+    function getMemberName(memberId) {
+      const m = state.members.find(x => x.id === memberId);
+      return m ? m.name : '不明なメンバー';
+    }
+
+    // トースト通知（alert()の代わり）
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const styles = type === 'error'
+        ? 'bg-rose-600 text-white'
+        : type === 'warning'
+        ? 'bg-amber-500 text-white'
+        : 'bg-slate-900 text-white';
+      el.className = `${styles} px-4 py-2.5 rounded-xl shadow-lg text-xs sm:text-sm font-medium flex items-center gap-2 animate-fade-in pointer-events-auto`;
+      el.innerHTML = `<span>${escapeHtml(message)}</span>`;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s';
+        setTimeout(() => el.remove(), 250);
+      }, 2600);
+    }
+
+    // クリップボードコピー（iFrame対応: document.execCommand('copy')）
+    function copyToClipboard(text) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.left = '-9999px';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast('LINE用精算テキストをコピーしました！');
+      } catch (err) {
+        showToast('コピーに失敗しました。手動で選択してコピーしてください。', 'error');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    // =========================================================================
+    // 会計計算エンジン（1円のズレも出さない完全検算ロジック）
+    // =========================================================================
+    function getExpenseTargets(expense) {
+      const validIds = new Set(state.members.map(m => m.id));
+      if (expense.splitMode === 'attendees') {
+        return state.members.filter(m => m.status === 'attending').map(m => m.id);
+      } else if (expense.splitMode === 'all') {
+        return state.members.map(m => m.id);
+      } else {
+        return (expense.targetMemberIds || []).filter(id => validIds.has(id));
+      }
+    }
+
+    function calculateAccounting() {
+      const totalCollected = state.members.reduce((sum, m) => sum + (m.collected ? Number(m.expectedFee) : 0), 0);
+      const totalExpected = state.members.reduce((sum, m) => sum + Number(m.expectedFee), 0);
+      const totalUncollected = totalExpected - totalCollected;
+
+      let totalExpenses = 0;
+      let totalCashExpenses = 0;       // 合宿現金から支払われた支出
+      let totalSettledAdvances = 0;    // 個別精算済みの立て替え
+      let totalUnsettledAdvances = 0;  // 未精算の立て替え（最終返金時に相殺）
+      const zeroTargetExpenses = [];   // 対象人数が0人の異常な支出
+
+      // メンバーごとの集計マップ初期化
+      const memberMap = {};
+      state.members.forEach(m => {
+        memberMap[m.id] = {
+          member: m,
+          collectedAmount: m.collected ? Number(m.expectedFee) : 0,
+          rawCost: 0,
+          breakdown: [], // { expenseId, title, share, totalAmount, targetCount }
+          unsettledAdvance: 0,
+          settledAdvance: 0,
+          rawNet: 0,     // 厳密な最終返金額（マイナスは徴収額）
+          finalNet: 0,   // 丸め後の最終返金額（マイナスは徴収額）
+        };
+      });
+
+      // 各支出をメンバーに配分
+      state.expenses.forEach(exp => {
+        const amt = Number(exp.amount) || 0;
+        const targets = getExpenseTargets(exp);
+
+        if (targets.length === 0) {
+          zeroTargetExpenses.push(exp);
+          return;
+        }
+
+        totalExpenses += amt;
+
+        // 支払元の分類
+        if (exp.payerType === 'member_advance' && exp.payerMemberId && memberMap[exp.payerMemberId]) {
+          if (exp.advanceSettled) {
+            totalSettledAdvances += amt;
+            memberMap[exp.payerMemberId].settledAdvance += amt;
+          } else {
+            totalUnsettledAdvances += amt;
+            memberMap[exp.payerMemberId].unsettledAdvance += amt;
+          }
+        } else {
+          totalCashExpenses += amt;
+        }
+
+        // 割り勘負担の配分（浮動小数点で厳密加算）
+        const share = amt / targets.length;
+        targets.forEach(mid => {
+          if (memberMap[mid]) {
+            memberMap[mid].rawCost += share;
+            memberMap[mid].breakdown.push({
+              expenseId: exp.id,
+              title: exp.title,
+              category: exp.category,
+              share: share,
+              totalAmount: amt,
+              targetCount: targets.length
+            });
+          }
+        });
+      });
+
+      // 丸め単位に基づく最終精算額の算出
+      const unit = Number(state.roundingUnit) || 1;
+      let sumFinalNet = 0;
+
+      const memberResults = state.members.map(m => {
+        const rec = memberMap[m.id];
+        // 厳密精算額 ＝ 集金済み額 － 本来負担額 ＋ 未精算立て替え額
+        rec.rawNet = rec.collectedAmount - rec.rawCost + rec.unsettledAdvance;
+        // 浮動小数点の微小誤差（例: 199.99999999997）を補正してから切り捨て丸め
+        const epsilonAdjusted = rec.rawNet + 1e-7;
+        rec.finalNet = Math.floor(epsilonAdjusted / unit) * unit;
+        sumFinalNet += rec.finalNet;
+        return rec;
+      });
+
+      // 会計残高（今、合宿会計の手元・口座に残っているはずの純現金）
+      // ＝ 集金総額 － (現金支出 ＋ 個別精算済み立て替え)
+      // ＝ 集金総額 － 総支出 ＋ 未精算立て替え
+      const expectedFundBalance = totalCollected - (totalCashExpenses + totalSettledAdvances);
+
+      // 端数プール（サークル会計に残る余剰金）
+      // ＝ 会計残高 － 全員への最終返金（相殺込み）合計
+      const roundingPool = expectedFundBalance - sumFinalNet;
+
+      // 当日財布の計算
+      const totalWithdrawals = state.walletWithdrawals.reduce((s, w) => s + (Number(w.amount) || 0), 0);
+      const totalDayCashSpent = state.expenses
+        .filter(e => e.payerType === 'camp_cash' && e.isDayCash)
+        .reduce((s, e) => s + (Number(e.amount) || 0), 0);
+      const expectedWalletBalance = totalWithdrawals - totalDayCashSpent;
+
+      return {
+        totalCollected,
+        totalExpected,
+        totalUncollected,
+        totalExpenses,
+        totalCashExpenses,
+        totalSettledAdvances,
+        totalUnsettledAdvances,
+        expectedFundBalance,
+        sumFinalNet,
+        roundingPool,
+        zeroTargetExpenses,
+        memberResults,
+        totalWithdrawals,
+        totalDayCashSpent,
+        expectedWalletBalance
+      };
+    }
+
+    // =========================================================================
+    // ナビゲーション＆メインレンダリング
+    // =========================================================================
+    function switchTab(tabId) {
+      currentTab = tabId;
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderAll() {
+      // ヘッダー更新
+      document.getElementById('header-camp-title').textContent = state.campName || '合宿会計マネージャー';
+      const banner = document.getElementById('sample-banner');
+      if (state.isSample) {
+        banner.classList.remove('hidden');
+      } else {
+        banner.classList.add('hidden');
+      }
+
+      renderNavs();
+
+      const content = document.getElementById('app-content');
+      if (currentTab === 'members') content.innerHTML = renderMembersTab();
+      else if (currentTab === 'expenses') content.innerHTML = renderExpensesTab();
+      else if (currentTab === 'advances') content.innerHTML = renderAdvancesTab();
+      else if (currentTab === 'wallet') content.innerHTML = renderWalletTab();
+      else if (currentTab === 'settlement') content.innerHTML = renderSettlementTab();
+    }
+
+    function renderNavs() {
+      const absentCount = state.members.filter(m => m.status === 'absent').length;
+      const unsettledAdvCount = state.expenses.filter(e => e.payerType === 'member_advance' && !e.advanceSettled).length;
+
+      // PC用タブ
+      document.getElementById('desktop-nav').innerHTML = TABS.map(t => {
+        const active = currentTab === t.id;
+        let badge = '';
+        if (t.id === 'settlement' && absentCount > 0) {
+          badge = `<span class="ml-1.5 px-1.5 py-0.5 text-[10px] font-bold bg-amber-100 text-amber-700 rounded-full">欠席${absentCount}</span>`;
+        } else if (t.id === 'advances' && unsettledAdvCount > 0) {
+          badge = `<span class="ml-1.5 px-1.5 py-0.5 text-[10px] font-bold bg-indigo-100 text-indigo-700 rounded-full">${unsettledAdvCount}</span>`;
+        }
+        return `
+          <button onclick="switchTab('${t.id}')" class="flex items-center gap-2 px-4 py-3 text-sm font-semibold border-b-2 transition ${active ? 'border-indigo-600 text-indigo-600' : 'border-transparent text-slate-500 hover:text-slate-800 hover:border-slate-300'}">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">${t.icon}</svg>
+            <span>${t.label}</span>
+            ${badge}
+          </button>
+        `;
+      }).join('');
+
+      // スマホ用下部タブ
+      document.getElementById('mobile-nav').innerHTML = TABS.map(t => {
+        const active = currentTab === t.id;
+        let dot = '';
+        if (t.id === 'settlement' && absentCount > 0) {
+          dot = `<span class="absolute top-1.5 right-3 w-2 h-2 rounded-full bg-amber-500 ring-2 ring-white"></span>`;
+        } else if (t.id === 'advances' && unsettledAdvCount > 0) {
+          dot = `<span class="absolute top-1.5 right-3 w-2 h-2 rounded-full bg-indigo-500 ring-2 ring-white"></span>`;
+        }
+        return `
+          <button onclick="switchTab('${t.id}')" class="relative flex flex-col items-center justify-center gap-1 transition active:scale-95 ${active ? 'text-indigo-600' : 'text-slate-400'}">
+            ${dot}
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="${active ? '2.4' : '1.8'}" viewBox="0 0 24 24">${t.icon}</svg>
+            <span class="text-[10px] font-bold leading-none">${t.shortLabel}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // TAB 1: 名簿・集金管理
+    // =========================================================================
+let memberSort = 'default'; // 'default' | 'uncollected' | 'name'
+
+    function changeMemberSort(value) {
+      memberSort = value;
+      renderAll();
+    }
+
+    function renderMembersTab() {
+      const calc = calculateAccounting();
+      const totalMembers = state.members.length;
+      const collectedCount = state.members.filter(m => m.collected).length;
+      const absentCount = state.members.filter(m => m.status === 'absent').length;
+      const progressPct = totalMembers > 0 ? Math.round((collectedCount / totalMembers) * 100) : 0;
+
+      const sortedMembers = [...state.members];
+      if (memberSort === 'name') {
+        sortedMembers.sort((a, b) => a.name.localeCompare(b.name, 'ja'));
+      } else if (memberSort === 'uncollected') {
+        sortedMembers.sort((a, b) => Number(a.collected) - Number(b.collected));
+      }
+
+      return `
+        <div class="space-y-4">
+          <!-- サマリーカード -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs">
+              <p class="text-xs font-medium text-slate-500">集金進捗</p>
+              <div class="flex items-baseline gap-1.5 mt-1">
+                <span class="text-xl font-bold text-slate-900">${collectedCount}</span>
+                <span class="text-xs text-slate-500">/ ${totalMembers}名 (${progressPct}%)</span>
+              </div>
+              <div class="w-full bg-slate-100 h-1.5 rounded-full mt-2 overflow-hidden">
+                <div class="bg-emerald-500 h-full rounded-full transition-all" style="width:${progressPct}%"></div>
+              </div>
+            </div>
+            <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs">
+              <p class="text-xs font-medium text-slate-500">集金済み総額</p>
+              <p class="text-xl font-bold text-emerald-600 mt-1">${formatYen(calc.totalCollected)}</p>
+              <p class="text-[11px] text-slate-400 mt-1">予定総額: ${formatYen(calc.totalExpected)}</p>
+            </div>
+            <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs">
+              <p class="text-xs font-medium text-slate-500">未集金総額</p>
+              <p class="text-xl font-bold ${calc.totalUncollected > 0 ? 'text-rose-600' : 'text-slate-400'} mt-1">${formatYen(calc.totalUncollected)}</p>
+              <p class="text-[11px] text-slate-400 mt-1">未集金: ${totalMembers - collectedCount}名</p>
+            </div>
+            <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs flex flex-col justify-between">
+              <p class="text-xs font-medium text-slate-500">基本集金額</p>
+              <div class="flex items-center justify-between mt-1">
+                <span class="text-lg font-bold text-indigo-600">${formatYen(state.defaultFee)}</span>
+                <button onclick="openDefaultFeeModal()" class="text-xs font-semibold text-indigo-600 bg-indigo-50 hover:bg-indigo-100 px-2.5 py-1 rounded-lg">変更</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 欠席者アラート誘導 -->
+          ${absentCount > 0 ? `
+            <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3.5 flex items-center justify-between gap-3">
+              <div class="flex items-center gap-2.5">
+                <span class="w-8 h-8 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center font-bold text-sm shrink-0">!</span>
+                <div class="text-xs sm:text-sm text-amber-900">
+                  <span class="font-bold">欠席者が ${absentCount}名 います。</span>
+                  <span class="block sm:inline text-amber-700">キャンセル料や観光代免除の設定は「欠席・精算」タブで一括管理できます。</span>
+                </div>
+              </div>
+              <button onclick="switchTab('settlement')" class="shrink-0 px-3 py-2 bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold rounded-xl transition active:scale-95">
+                欠席者設定へ →
+              </button>
+            </div>
+          ` : ''}
+
+          <!-- アクションバー -->
+
+          <div class="flex items-center justify-between gap-2 pt-1">
+            <h2 class="text-base font-bold text-slate-800">メンバー名簿（${totalMembers}名）</h2>
+            <div class="flex items-center gap-2">
+              <select onchange="changeMemberSort(this.value)" class="px-3 py-2.5 bg-white border border-slate-200 text-slate-700 text-xs sm:text-sm font-bold rounded-xl shadow-xs">
+                <option value="default" ${memberSort === 'default' ? 'selected' : ''}>登録順</option>
+                <option value="uncollected" ${memberSort === 'uncollected' ? 'selected' : ''}>未集金を上に</option>
+                <option value="name" ${memberSort === 'name' ? 'selected' : ''}>名前順</option>
+              </select>
+              <button onclick="openMemberModal()" class="inline-flex items-center gap-1.5 px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold rounded-xl shadow-sm transition active:scale-95">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+                メンバー追加
+              </button>
+            </div>
+          </div>
+
+          <!-- メンバーリスト -->
+          ${totalMembers === 0 ? `
+            <div class="bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center">
+              <p class="text-slate-500 font-medium">まだメンバーが登録されていません</p>
+              <p class="text-xs text-slate-400 mt-1">右上の「メンバー追加」から合宿参加者を登録しましょう</p>
+            </div>
+          ` : `
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              ${sortedMembers.map(m => {
+                const isAbsent = m.status === 'absent';
+                const borderClass = isAbsent
+                  ? 'border-amber-300 bg-amber-50/30'
+                  : m.collected
+                  ? 'border-emerald-200 bg-white'
+                  : 'border-rose-200 bg-rose-50/20';
+
+                return `
+                  <div class="rounded-2xl border ${borderClass} p-4 shadow-xs transition">
+                    <div class="flex items-start justify-between gap-2">
+                      <div class="min-w-0">
+                        <div class="flex items-center gap-2 flex-wrap">
+                          <h3 class="font-bold text-slate-900 text-base truncate">${escapeHtml(m.name)}</h3>
+                          ${isAbsent
+                            ? `<span class="px-2 py-0.5 text-[11px] font-bold bg-amber-100 text-amber-800 rounded-full">欠席</span>`
+                            : `<span class="px-2 py-0.5 text-[11px] font-bold bg-slate-100 text-slate-600 rounded-full">参加</span>`
+                          }
+                        </div>
+                        <p class="text-xs text-slate-500 mt-1">
+                          事前集金額: <span class="font-bold text-slate-700">${formatYen(m.expectedFee)}</span>
+                        </p>
+                      </div>
+
+                      <!-- ワンタップ集金トグルボタン -->
+                      <button onclick="toggleMemberCollected('${m.id}')" class="shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition active:scale-95 ${m.collected ? 'bg-emerald-500 hover:bg-emerald-600 text-white shadow-xs' : 'bg-rose-100 hover:bg-rose-200 text-rose-700 border border-rose-200'}">
+                        ${m.collected
+                          ? `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>集金済み`
+                          : `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>未集金`
+                        }
+                      </button>
+                    </div>
+
+                    <!-- 集金詳細（日付・方法）とアクション -->
+                    <div class="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between gap-2 text-xs">
+                      <div class="flex items-center gap-2 text-slate-500 flex-wrap">
+                        ${m.collected ? `
+                          <span class="inline-flex items-center gap-1 bg-slate-100 px-2 py-0.5 rounded-md font-medium text-slate-700">
+                            📅 ${escapeHtml(m.collectedDate || '日付未設定')}
+                          </span>
+                          <span class="inline-flex items-center gap-1 bg-indigo-50 px-2 py-0.5 rounded-md font-medium text-indigo-700">
+                            ${escapeHtml(m.paymentMethod || '現金')}
+                          </span>
+                        ` : `<span class="text-rose-500 font-medium">タップして集金済みに変更</span>`}
+                      </div>
+
+                      <div class="flex items-center gap-1.5 shrink-0">
+                        <button onclick="toggleMemberStatus('${m.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition ${isAbsent ? 'border-slate-300 text-slate-600 hover:bg-slate-100' : 'border-amber-200 text-amber-700 bg-amber-50 hover:bg-amber-100'}">
+                          ${isAbsent ? '参加に戻す' : '欠席にする'}
+                        </button>
+                        <button onclick="openMemberModal('${m.id}')" class="p-1.5 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition" title="編集">
+                          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                        </button>
+                        <button onclick="confirmDeleteMember('${m.id}')" class="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition" title="削除">
+                          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    // メンバー操作ロジック
+    function toggleMemberCollected(id) {
+      const m = state.members.find(x => x.id === id);
+      if (!m) return;
+      m.collected = !m.collected;
+      if (m.collected && !m.collectedDate) {
+        m.collectedDate = getTodayStr();
+      }
+      saveState();
+      renderAll();
+      showToast(m.collected ? `${m.name}さんを集金済みにしました` : `${m.name}さんを未集金に戻しました`);
+    }
+
+    function toggleMemberStatus(id) {
+      const m = state.members.find(x => x.id === id);
+      if (!m) return;
+      m.status = m.status === 'absent' ? 'attending' : 'absent';
+      saveState();
+      renderAll();
+      if (m.status === 'absent') {
+        showToast(`${m.name}さんを「欠席」にしました。「欠席・精算」タブで負担額を確認できます`, 'warning');
+      } else {
+        showToast(`${m.name}さんを「参加」に戻しました`);
+      }
+    }
+
+    function openDefaultFeeModal() {
+      openModal(`
+        <div class="p-5 border-b border-slate-100 flex items-center justify-between">
+          <h3 class="font-bold text-slate-900">基本の事前集金額を設定</h3>
+          <button onclick="closeModal()" class="text-slate-400 hover:text-slate-600 p-1">✕</button>
+        </div>
+        <form onsubmit="saveDefaultFee(event)" class="p-5 space-y-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1.5">1人あたりの基本集金額（円）</label>
+            <input type="number" id="input-default-fee" value="${state.defaultFee}" min="0" step="100" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none text-base font-bold">
+          </div>
+          <label class="flex items-center gap-2 text-xs text-slate-600 cursor-pointer">
+            <input type="checkbox" id="input-apply-all-members" class="rounded text-indigo-600">
+            登録済みの全メンバーの集金額も一括更新する
+          </label>
+          <div class="flex gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-bold text-sm">キャンセル</button>
+            <button type="submit" class="flex-1 py-2.5 rounded-xl bg-indigo-600 text-white font-bold text-sm">保存する</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function saveDefaultFee(e) {
+      e.preventDefault();
+      const val = Number(document.getElementById('input-default-fee').value) || 0;
+      const applyAll = document.getElementById('input-apply-all-members').checked;
+      state.defaultFee = val;
+      if (applyAll) {
+        state.members.forEach(m => m.expectedFee = val);
+      }
+      saveState();
+      closeModal();
+      renderAll();
+      showToast('基本集金額を更新しました');
+    }
+
+    function openMemberModal(editId = null) {
+      const m = editId ? state.members.find(x => x.id === editId) : null;
+      openModal(`
+        <div class="p-5 border-b border-slate-100 flex items-center justify-between">
+          <h3 class="font-bold text-slate-900">${m ? 'メンバー編集' : 'メンバーを追加'}</h3>
+          <button onclick="closeModal()" class="text-slate-400 hover:text-slate-600 p-1">✕</button>
+        </div>
+        <form onsubmit="saveMember(event, '${editId || ''}')" class="p-5 space-y-4 overflow-y-auto">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">名前 *</label>
+            <input type="text" id="m-name" value="${m ? escapeHtml(m.name) : ''}" placeholder="例：山田 太郎（2年）" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none text-sm">
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">事前集金額（円）*</label>
+              <input type="number" id="m-fee" value="${m ? m.expectedFee : state.defaultFee}" min="0" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none text-sm font-bold">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">参加ステータス</label>
+              <select id="m-status" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none text-sm bg-white">
+                <option value="attending" ${!m || m.status === 'attending' ? 'selected' : ''}>参加</option>
+                <option value="absent" ${m && m.status === 'absent' ? 'selected' : ''}>欠席</option>
+              </select>
+            </div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+            <label class="flex items-center gap-2 text-sm font-bold text-slate-800 cursor-pointer">
+              <input type="checkbox" id="m-collected" ${m && m.collected ? 'checked' : ''} class="w-4 h-4 rounded text-emerald-600">
+              すでに集金済み
+            </label>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-[11px] font-bold text-slate-500 mb-1">集金日</label>
+                <input type="date" id="m-date" value="${m && m.collectedDate ? m.collectedDate : getTodayStr()}" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 text-xs bg-white">
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-500 mb-1">集金方法</label>
+                <select id="m-method" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 text-xs bg-white">
+                  <option value="現金" ${!m || m.paymentMethod === '現金' ? 'selected' : ''}>現金</option>
+                  <option value="PayPay" ${m && m.paymentMethod === 'PayPay' ? 'selected' : ''}>PayPay</option>
+                  <option value="振込" ${m && m.paymentMethod === '振込' ? 'selected' : ''}>振込・ことら送金</option>
+                </select>
+              </div>
+            </div>
+          </div>
+          <div class="flex gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-bold text-sm">キャンセル</button>
+            <button type="submit" class="flex-1 py-2.5 rounded-xl bg-indigo-600 text-white font-bold text-sm">保存する</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function saveMember(e, editId) {
+      e.preventDefault();
+      const name = document.getElementById('m-name').value.trim();
+      const expectedFee = Number(document.getElementById('m-fee').value) || 0;
+      const status = document.getElementById('m-status').value;
+      const collected = document.getElementById('m-collected').checked;
+      const collectedDate = collected ? document.getElementById('m-date').value : '';
+      const paymentMethod = document.getElementById('m-method').value;
+
+      if (!name) return;
+
+      if (editId) {
+        const m = state.members.find(x => x.id === editId);
+        if (m) {
+          Object.assign(m, { name, expectedFee, status, collected, collectedDate, paymentMethod });
+        }
+      } else {
+        state.members.push({
+          id: generateId('m'),
+          name,
+          expectedFee,
+          status,
+          collected,
+          collectedDate,
+          paymentMethod,
+          refunded: false
+        });
+      }
+      saveState();
+      closeModal();
+      renderAll();
+      showToast(editId ? 'メンバー情報を更新しました' : `${name}さんを追加しました`);
+    }
+
+    function confirmDeleteMember(id) {
+      const m = state.members.find(x => x.id === id);
+      if (!m) return;
+      openConfirmModal(
+        'メンバーを削除しますか？',
+        `「${m.name}」さんを名簿から削除します。このメンバーの立て替え記録や個別割り勘対象からも除外されます。`,
+        () => {
+          state.members = state.members.filter(x => x.id !== id);
+          state.expenses.forEach(exp => {
+            if (exp.targetMemberIds) {
+              exp.targetMemberIds = exp.targetMemberIds.filter(tid => tid !== id);
+            }
+            if (exp.payerMemberId === id) {
+              exp.payerType = 'camp_cash';
+              exp.payerMemberId = '';
+            }
+          });
+          saveState();
+          renderAll();
+          showToast(`${m.name}さんを削除しました`);
+        }
+      );
+    }
+
+    // =========================================================================
+    // TAB 2: 支出・領収書記録帳
+    // =========================================================================
+    function renderExpensesTab() {
+      const calc = calculateAccounting();
+      const sorted = [...state.expenses].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+
+      return `
+        <div class="space-y-4">
+          <!-- サマリー -->
+          <div class="grid grid-cols-3 gap-2.5 sm:gap-3">
+            <div class="bg-white rounded-2xl p-3.5 sm:p-4 border border-slate-200 shadow-xs">
+              <p class="text-[11px] sm:text-xs font-medium text-slate-500">支出総額</p>
+              <p class="text-base sm:text-xl font-bold text-slate-900 mt-1">${formatYen(calc.totalExpenses)}</p>
+            </div>
+            <div class="bg-white rounded-2xl p-3.5 sm:p-4 border border-slate-200 shadow-xs">
+              <p class="text-[11px] sm:text-xs font-medium text-slate-500">合宿現金払い</p>
+              <p class="text-base sm:text-xl font-bold text-indigo-600 mt-1">${formatYen(calc.totalCashExpenses)}</p>
+            </div>
+            <div class="bg-white rounded-2xl p-3.5 sm:p-4 border border-slate-200 shadow-xs">
+              <p class="text-[11px] sm:text-xs font-medium text-slate-500">立て替え合計</p>
+              <p class="text-base sm:text-xl font-bold text-amber-600 mt-1">${formatYen(calc.totalUnsettledAdvances + calc.totalSettledAdvances)}</p>
+            </div>
+          </div>
+
+          <!-- 対象者0人の警告 -->
+          ${calc.zeroTargetExpenses.length > 0 ? `
+            <div class="bg-rose-50 border border-rose-200 rounded-2xl p-3.5 text-xs text-rose-800">
+              <p class="font-bold">⚠️ 割り勘対象が「0人」になっている支出があります（${calc.zeroTargetExpenses.length}件）</p>
+              <p class="mt-0.5">計算から除外されています。該当の支出を編集して対象者を選択してください。</p>
+            </div>
+          ` : ''}
+
+          <!-- アクションバー -->
+          <div class="flex items-center justify-between gap-2 pt-1">
+            <h2 class="text-base font-bold text-slate-800">支出・領収書一覧（${sorted.length}件）</h2>
+            <button onclick="openExpenseModal()" class="inline-flex items-center gap-1.5 px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold rounded-xl shadow-sm transition active:scale-95">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+              支出を記録
+            </button>
+          </div>
+
+          <!-- 支出カードリスト -->
+          ${sorted.length === 0 ? `
+            <div class="bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center">
+              <p class="text-slate-500 font-medium">まだ支出が記録されていません</p>
+              <p class="text-xs text-slate-400 mt-1">レンタカー代・宿代・お風呂代などを領収書写真と一緒に記録できます</p>
+            </div>
+          ` : `
+            <div class="space-y-3">
+              ${sorted.map(exp => {
+                const cat = getCategoryInfo(exp.category);
+                const targets = getExpenseTargets(exp);
+                const perPerson = targets.length > 0 ? Math.round(exp.amount / targets.length) : 0;
+                const splitLabel = exp.splitMode === 'attendees'
+                  ? `参加者全員 (${targets.length}人)`
+                  : exp.splitMode === 'all'
+                  ? `全員・欠席含む (${targets.length}人)`
+                  : `個別指定 (${targets.length}人)`;
+
+                return `
+                  <div class="bg-white rounded-2xl border ${targets.length === 0 ? 'border-rose-300' : 'border-slate-200'} p-4 shadow-xs">
+                    <div class="flex items-start justify-between gap-3">
+                      <div class="flex items-start gap-3 min-w-0">
+                        <!-- 領収書サムネイル -->
+                        ${exp.receiptImage ? `
+                          <button onclick="openImageModal('${exp.id}')" class="w-14 h-14 rounded-xl overflow-hidden border border-slate-200 shrink-0 relative group">
+                            <img src="${exp.receiptImage}" alt="領収書" class="w-full h-full object-cover">
+                            <div class="absolute inset-0 bg-black/20 group-hover:bg-black/40 flex items-center justify-center transition">
+                              <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7"/></svg>
+                            </div>
+                          </button>
+                        ` : ''}
+
+                        <div class="min-w-0">
+                          <div class="flex items-center gap-1.5 flex-wrap">
+                            <span class="text-[11px] font-medium text-slate-400">${escapeHtml(exp.date || '日付なし')}</span>
+                            <span class="px-2 py-0.5 text-[10px] font-bold rounded-full ${cat.color}">${cat.label}</span>
+                            ${exp.isDayCash && exp.payerType === 'camp_cash' ? `<span class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-teal-100 text-teal-700">当日財布</span>` : ''}
+                          </div>
+                          <h3 class="font-bold text-slate-900 text-sm sm:text-base mt-1 leading-snug">${escapeHtml(exp.title)}</h3>
+                          <div class="flex items-center gap-2 flex-wrap mt-1.5 text-xs">
+                            ${exp.payerType === 'member_advance'
+                              ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-200 font-semibold">💳 ${escapeHtml(getMemberName(exp.payerMemberId))} 立替 ${exp.advanceSettled ? '(精算済)' : '(未精算)'}</span>`
+                              : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 font-medium">👛 合宿の現金</span>`
+                            }
+                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md ${targets.length === 0 ? 'bg-rose-100 text-rose-700 font-bold' : 'bg-indigo-50 text-indigo-700 font-medium'}">
+                              👥 ${splitLabel} ${targets.length > 0 ? `・約${formatYen(perPerson)}/人` : ''}
+                            </span>
+                          </div>
+                          ${exp.splitMode === 'custom' && targets.length > 0 ? `
+                            <p class="text-[11px] text-slate-500 mt-1 truncate">対象: ${targets.map(id => escapeHtml(getMemberName(id))).join('、')}</p>
+                          ` : ''}
+                          ${exp.memo ? `
+                            <p class="text-[11px] text-slate-600 bg-slate-50 border border-slate-100 rounded-lg px-2.5 py-1.5 mt-2">📝 ${escapeHtml(exp.memo)}</p>
+                          ` : ''}
+                        </div>
+                      </div>
+
+                      <div class="flex flex-col items-end justify-between shrink-0">
+                        <span class="text-base sm:text-lg font-bold text-slate-900">${formatYen(exp.amount)}</span>
+                        <div class="flex items-center gap-1 mt-2">
+                          <button onclick="openExpenseModal('${exp.id}')" class="p-1.5 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition" title="編集">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                          </button>
+                          <button onclick="confirmDeleteExpense('${exp.id}')" class="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition" title="削除">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    // 支出モーダル（オプションで初期プリセット指定可能：立て替えタブ・当日財布タブからのクイック追加用）
+    function openExpenseModal(editId = null, preset = {}) {
+      const exp = editId ? state.expenses.find(x => x.id === editId) : null;
+      tempReceiptBase64 = exp ? (exp.receiptImage || '') : '';
+
+      const defaultPayerType = exp ? exp.payerType : (preset.payerType || 'camp_cash');
+      const defaultIsDayCash = exp ? exp.isDayCash : (preset.isDayCash || false);
+      const defaultSplitMode = exp ? exp.splitMode : 'attendees';
+      const selectedCustomIds = new Set(exp ? (exp.targetMemberIds || []) : state.members.filter(m => m.status === 'attending').map(m => m.id));
+
+      openModal(`
+        <div class="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between shrink-0">
+          <h3 class="font-bold text-slate-900">${exp ? '支出を編集' : (preset.modalTitle || '支出を記録')}</h3>
+          <button onclick="closeModal()" class="text-slate-400 hover:text-slate-600 p-1">✕</button>
+        </div>
+        <form onsubmit="saveExpense(event, '${editId || ''}')" class="p-4 sm:p-5 space-y-4 overflow-y-auto">
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">日付 *</label>
+              <input type="date" id="e-date" value="${exp ? exp.date : getTodayStr()}" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">カテゴリ</label>
+              <select id="e-category" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+                ${CATEGORIES.map(c => `<option value="${c.id}" ${exp && exp.category === c.id ? 'selected' : ''}>${c.label}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">項目名 *</label>
+            <input type="text" id="e-title" value="${exp ? escapeHtml(exp.title) : ''}" placeholder="例：レンタカー代（ETC込み）、日帰り温泉" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none text-sm">
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">金額（円）*</label>
+            <input type="number" id="e-amount" value="${exp ? exp.amount : ''}" min="1" placeholder="例：12000" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none text-base font-bold">
+          </div>
+
+          <!-- 支払元 -->
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+            <label class="block text-xs font-bold text-slate-700">支払元</label>
+            <div class="grid grid-cols-2 gap-2">
+              <label class="flex items-center gap-2 p-2.5 rounded-xl border bg-white cursor-pointer text-xs font-bold">
+                <input type="radio" name="e-payer-type" value="camp_cash" ${defaultPayerType === 'camp_cash' ? 'checked' : ''} onchange="toggleExpensePayerUI()" class="text-indigo-600">
+                👛 合宿の現金
+              </label>
+              <label class="flex items-center gap-2 p-2.5 rounded-xl border bg-white cursor-pointer text-xs font-bold">
+                <input type="radio" name="e-payer-type" value="member_advance" ${defaultPayerType === 'member_advance' ? 'checked' : ''} onchange="toggleExpensePayerUI()" class="text-indigo-600">
+                💳 メンバー立て替え
+              </label>
+            </div>
+
+            <!-- 合宿現金の場合：当日財布フラグ -->
+            <div id="e-day-cash-box" class="${defaultPayerType === 'camp_cash' ? '' : 'hidden'}">
+              <label class="flex items-center gap-2 text-xs font-semibold text-teal-800 bg-teal-50 border border-teal-200 p-2.5 rounded-xl cursor-pointer">
+                <input type="checkbox" id="e-is-day-cash" ${defaultIsDayCash ? 'checked' : ''} class="w-4 h-4 rounded text-teal-600">
+                当日の手元財布（ATM引き出し現金）から支払った
+              </label>
+            </div>
+
+            <!-- 立て替えの場合：メンバー選択 -->
+            <div id="e-advance-box" class="${defaultPayerType === 'member_advance' ? '' : 'hidden'} space-y-2">
+              <label class="block text-[11px] font-bold text-slate-500">立て替えたメンバー</label>
+              <select id="e-payer-member" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+                ${state.members.length === 0 ? '<option value="">先にメンバーを登録してください</option>' : state.members.map(m => `<option value="${m.id}" ${exp && exp.payerMemberId === m.id ? 'selected' : ''}>${escapeHtml(m.name)}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+
+          <!-- 割り勘対象（超重要） -->
+          <div class="p-3.5 rounded-xl bg-indigo-50/50 border border-indigo-200 space-y-2.5">
+            <label class="block text-xs font-bold text-indigo-900">割り勘対象（誰で割るか）</label>
+            <div class="space-y-1.5 text-xs">
+              <label class="flex items-center gap-2 p-2 rounded-lg bg-white border border-indigo-100 cursor-pointer">
+                <input type="radio" name="e-split-mode" value="attendees" ${defaultSplitMode === 'attendees' ? 'checked' : ''} onchange="toggleExpenseSplitUI()" class="text-indigo-600">
+                <span class="font-bold text-slate-800">参加者全員で割る</span>
+                <span class="text-[11px] text-slate-500">（欠席者は自動除外）</span>
+              </label>
+              <label class="flex items-center gap-2 p-2 rounded-lg bg-white border border-indigo-100 cursor-pointer">
+                <input type="radio" name="e-split-mode" value="all" ${defaultSplitMode === 'all' ? 'checked' : ''} onchange="toggleExpenseSplitUI()" class="text-indigo-600">
+                <span class="font-bold text-slate-800">全員で割る</span>
+                <span class="text-[11px] text-slate-500">（欠席者も含む固定費）</span>
+              </label>
+              <label class="flex items-center gap-2 p-2 rounded-lg bg-white border border-indigo-100 cursor-pointer">
+                <input type="radio" name="e-split-mode" value="custom" ${defaultSplitMode === 'custom' ? 'checked' : ''} onchange="toggleExpenseSplitUI()" class="text-indigo-600">
+                <span class="font-bold text-slate-800">対象者を個別に選ぶ</span>
+                <span class="text-[11px] text-slate-500">（お風呂・キャンセル料など）</span>
+              </label>
+            </div>
+
+            <!-- 個別選択チェックボックス -->
+            <div id="e-custom-targets" class="${defaultSplitMode === 'custom' ? '' : 'hidden'} pt-2 border-t border-indigo-100">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-[11px] font-bold text-indigo-800">負担する人を選択:</span>
+                <div class="flex gap-2 text-[11px]">
+                  <button type="button" onclick="selectCustomTargets('all')" class="text-indigo-600 font-bold hover:underline">全員</button>
+                  <button type="button" onclick="selectCustomTargets('attendees')" class="text-indigo-600 font-bold hover:underline">参加者のみ</button>
+                  <button type="button" onclick="selectCustomTargets('none')" class="text-slate-500 hover:underline">解除</button>
+                </div>
+              </div>
+              <div class="grid grid-cols-2 gap-1.5 max-h-40 overflow-y-auto">
+                ${state.members.map(m => `
+                  <label class="flex items-center gap-2 p-2 rounded-lg bg-white border border-slate-200 text-xs cursor-pointer">
+                    <input type="checkbox" class="e-target-cb rounded text-indigo-600" value="${m.id}" data-status="${m.status}" ${selectedCustomIds.has(m.id) ? 'checked' : ''}>
+                    <span class="truncate ${m.status === 'absent' ? 'text-amber-700 font-medium' : 'text-slate-700'}">${escapeHtml(m.name)}</span>
+                  </label>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+
+          <!-- 領収書写真添付 -->
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">領収書写真（自動で軽量圧縮されます）</label>
+            <div class="flex items-center gap-3">
+              <label class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                写真を選択 / 撮影
+                <input type="file" accept="image/*" class="hidden" onchange="handleReceiptUpload(event)">
+              </label>
+              <button type="button" id="e-remove-img-btn" onclick="removeTempReceipt()" class="${tempReceiptBase64 ? '' : 'hidden'} text-xs text-rose-600 font-bold hover:underline">写真を削除</button>
+            </div>
+            <div id="e-receipt-preview" class="mt-2 ${tempReceiptBase64 ? '' : 'hidden'}">
+              <img id="e-receipt-preview-img" src="${tempReceiptBase64}" class="h-24 rounded-xl border border-slate-200 object-cover">
+            </div>
+          </div>
+
+          <!-- 二重計上防止メモ -->
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">二重計上防止メモ（任意）</label>
+            <input type="text" id="e-memo" value="${exp ? escapeHtml(exp.memo) : ''}" placeholder="例：ETC代込み確認済み、下見分は別会計" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs outline-none focus:ring-2 focus:ring-indigo-500">
+          </div>
+
+          <div class="flex gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-bold text-sm">キャンセル</button>
+            <button type="submit" class="flex-1 py-2.5 rounded-xl bg-indigo-600 text-white font-bold text-sm">保存する</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function toggleExpensePayerUI() {
+      const val = document.querySelector('input[name="e-payer-type"]:checked').value;
+      document.getElementById('e-day-cash-box').classList.toggle('hidden', val !== 'camp_cash');
+      document.getElementById('e-advance-box').classList.toggle('hidden', val !== 'member_advance');
+    }
+
+    function toggleExpenseSplitUI() {
+      const val = document.querySelector('input[name="e-split-mode"]:checked').value;
+      document.getElementById('e-custom-targets').classList.toggle('hidden', val !== 'custom');
+    }
+
+    function selectCustomTargets(mode) {
+      document.querySelectorAll('.e-target-cb').forEach(cb => {
+        if (mode === 'all') cb.checked = true;
+        else if (mode === 'none') cb.checked = false;
+        else if (mode === 'attendees') cb.checked = cb.dataset.status === 'attending';
+      });
+    }
+
+    // Canvasで画像を最大幅600px・JPEG品質0.6に軽量リサイズ
+    function handleReceiptUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const maxWidth = 600;
+          let width = img.width;
+          let height = img.height;
+          if (width > maxWidth) {
+            height = Math.round((height * maxWidth) / width);
+            width = maxWidth;
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, width, height);
+          tempReceiptBase64 = canvas.toDataURL('image/jpeg', 0.6);
+
+          document.getElementById('e-receipt-preview-img').src = tempReceiptBase64;
+          document.getElementById('e-receipt-preview').classList.remove('hidden');
+          document.getElementById('e-remove-img-btn').classList.remove('hidden');
+          showToast('領収書写真を圧縮して添付しました');
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function removeTempReceipt() {
+      tempReceiptBase64 = '';
+      document.getElementById('e-receipt-preview').classList.add('hidden');
+      document.getElementById('e-remove-img-btn').classList.add('hidden');
+    }
+
+    function saveExpense(e, editId) {
+      e.preventDefault();
+      const date = document.getElementById('e-date').value;
+      const category = document.getElementById('e-category').value;
+      const title = document.getElementById('e-title').value.trim();
+      const amount = Number(document.getElementById('e-amount').value) || 0;
+      const payerType = document.querySelector('input[name="e-payer-type"]:checked').value;
+      const isDayCash = payerType === 'camp_cash' ? document.getElementById('e-is-day-cash').checked : false;
+      const payerMemberId = payerType === 'member_advance' ? document.getElementById('e-payer-member').value : '';
+      const splitMode = document.querySelector('input[name="e-split-mode"]:checked').value;
+      const targetMemberIds = splitMode === 'custom'
+        ? Array.from(document.querySelectorAll('.e-target-cb:checked')).map(cb => cb.value)
+        : [];
+      const memo = document.getElementById('e-memo').value.trim();
+
+      if (payerType === 'member_advance' && !payerMemberId) {
+        showToast('立て替えたメンバーを選択してください', 'error');
+        return;
+      }
+
+      if (editId) {
+        const exp = state.expenses.find(x => x.id === editId);
+        if (exp) {
+          Object.assign(exp, {
+            date, category, title, amount, payerType, isDayCash, payerMemberId,
+            splitMode, targetMemberIds, memo, receiptImage: tempReceiptBase64
+          });
+        }
+      } else {
+        state.expenses.push({
+          id: generateId('e'),
+          date, category, title, amount, payerType, isDayCash, payerMemberId,
+          advanceSettled: false,
+          advanceSettledDate: '',
+          splitMode, targetMemberIds, memo, receiptImage: tempReceiptBase64
+        });
+      }
+
+      saveState();
+      closeModal();
+      renderAll();
+      showToast(editId ? '支出を更新しました' : '支出を記録しました');
+    }
+
+    function confirmDeleteExpense(id) {
+      const exp = state.expenses.find(x => x.id === id);
+      if (!exp) return;
+      openConfirmModal(
+        '支出を削除しますか？',
+        `「${exp.title}（${formatYen(exp.amount)}）」を削除します。`,
+        () => {
+          state.expenses = state.expenses.filter(x => x.id !== id);
+          saveState();
+          renderAll();
+          showToast('支出を削除しました');
+        }
+      );
+    }
+
+    function openImageModal(expenseId) {
+      const exp = state.expenses.find(x => x.id === expenseId);
+      if (!exp || !exp.receiptImage) return;
+      document.getElementById('image-modal-src').src = exp.receiptImage;
+      document.getElementById('image-modal-caption').textContent = `${exp.title}（${formatYen(exp.amount)}）`;
+      document.getElementById('image-modal').classList.remove('hidden');
+    }
+
+    function closeImageModal() {
+      document.getElementById('image-modal').classList.add('hidden');
+    }
+
+    // =========================================================================
+    // TAB 3: 立て替え管理
+    // =========================================================================
+    function renderAdvancesTab() {
+      const advances = state.expenses.filter(e => e.payerType === 'member_advance');
+      const unsettled = advances.filter(e => !e.advanceSettled);
+      const settled = advances.filter(e => e.advanceSettled);
+      const unsettledSum = unsettled.reduce((s, e) => s + Number(e.amount), 0);
+      const settledSum = settled.reduce((s, e) => s + Number(e.amount), 0);
+
+      // 人別集計
+      const byMember = {};
+      advances.forEach(exp => {
+        if (!byMember[exp.payerMemberId]) {
+          byMember[exp.payerMemberId] = { memberId: exp.payerMemberId, items: [], unsettledTotal: 0, settledTotal: 0 };
+        }
+        byMember[exp.payerMemberId].items.push(exp);
+        if (exp.advanceSettled) byMember[exp.payerMemberId].settledTotal += Number(exp.amount);
+        else byMember[exp.payerMemberId].unsettledTotal += Number(exp.amount);
+      });
+      const memberGroups = Object.values(byMember);
+
+      return `
+        <div class="space-y-4">
+          <!-- サマリー -->
+          <div class="grid grid-cols-2 gap-3">
+            <div class="bg-white rounded-2xl p-4 border border-amber-200 shadow-xs">
+              <p class="text-xs font-medium text-amber-700">未精算の立て替え（最終返金時に相殺）</p>
+              <p class="text-xl font-bold text-amber-600 mt-1">${formatYen(unsettledSum)}</p>
+              <p class="text-[11px] text-slate-400 mt-1">${unsettled.length}件</p>
+            </div>
+            <div class="bg-white rounded-2xl p-4 border border-emerald-200 shadow-xs">
+              <p class="text-xs font-medium text-emerald-700">個別精算済み（現金等で返却済）</p>
+              <p class="text-xl font-bold text-emerald-600 mt-1">${formatYen(settledSum)}</p>
+              <p class="text-[11px] text-slate-400 mt-1">${settled.length}件</p>
+            </div>
+          </div>
+
+          <div class="bg-indigo-50/70 border border-indigo-100 rounded-2xl p-3.5 text-xs text-indigo-900">
+            <span class="font-bold">💡 立て替え精算の仕組み：</span>
+            「未精算（相殺）」のままにしておくと、最終精算タブでそのメンバーの返金額に自動上乗せされます。すでに現金やPayPayで個別に返した場合は「個別精算済み」に切り替えてください。
+          </div>
+
+          <!-- アクションバー -->
+          <div class="flex items-center justify-between gap-2 pt-1">
+            <h2 class="text-base font-bold text-slate-800">立て替え一覧（${advances.length}件）</h2>
+            <button onclick="openExpenseModal(null, { payerType: 'member_advance', modalTitle: '立て替えを記録' })" class="inline-flex items-center gap-1.5 px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold rounded-xl shadow-sm transition active:scale-95">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+              立て替えを追加
+            </button>
+          </div>
+
+          ${memberGroups.length === 0 ? `
+            <div class="bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center">
+              <p class="text-slate-500 font-medium">メンバーの立て替え記録はありません</p>
+              <p class="text-xs text-slate-400 mt-1">レンタカー代やガソリン代をメンバーが立て替えた場合に記録しましょう</p>
+            </div>
+          ` : `
+            <div class="space-y-4">
+              ${memberGroups.map(g => `
+                <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs">
+                  <div class="bg-slate-50 px-4 py-3 border-b border-slate-200 flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                      <span class="w-7 h-7 rounded-full bg-indigo-100 text-indigo-700 font-bold text-xs flex items-center justify-center">
+                        ${escapeHtml(getMemberName(g.memberId).slice(0, 1))}
+                      </span>
+                      <span class="font-bold text-slate-900 text-sm">${escapeHtml(getMemberName(g.memberId))}</span>
+                    </div>
+                    <div class="text-right text-xs">
+                      <span class="text-slate-500">未精算(相殺):</span>
+                      <span class="font-bold text-amber-600 ml-1">${formatYen(g.unsettledTotal)}</span>
+                    </div>
+                  </div>
+                  <div class="divide-y divide-slate-100">
+                    ${g.items.map(item => `
+                      <div class="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="min-w-0">
+                          <div class="flex items-center gap-2">
+                            <span class="text-[11px] text-slate-400">${escapeHtml(item.date)}</span>
+                            <span class="font-bold text-slate-800 text-sm truncate">${escapeHtml(item.title)}</span>
+                          </div>
+                          <p class="text-base font-bold text-slate-900 mt-0.5">${formatYen(item.amount)}</p>
+                          ${item.advanceSettled && item.advanceSettledDate ? `<p class="text-[11px] text-emerald-600 mt-0.5">✅ ${escapeHtml(item.advanceSettledDate)} に個別精算済み</p>` : ''}
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                          <button onclick="toggleAdvanceSettled('${item.id}')" class="px-3.5 py-2 rounded-xl text-xs font-bold transition active:scale-95 ${item.advanceSettled ? 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200' : 'bg-amber-100 text-amber-800 hover:bg-amber-200'}">
+                            ${item.advanceSettled ? '✅ 個別精算済み（戻す）' : '🔄 最終返金で相殺（個別精算済にする）'}
+                          </button>
+                        </div>
+                      </div>
+                    `).join('')}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function toggleAdvanceSettled(expenseId) {
+      const exp = state.expenses.find(x => x.id === expenseId);
+      if (!exp) return;
+      exp.advanceSettled = !exp.advanceSettled;
+      exp.advanceSettledDate = exp.advanceSettled ? getTodayStr() : '';
+      saveState();
+      renderAll();
+      showToast(exp.advanceSettled ? '個別精算済みに変更しました' : '最終返金時の相殺に戻しました');
+    }
+
+    // =========================================================================
+    // TAB 4: 当日専用：現金（財布）管理
+    // =========================================================================
+    function renderWalletTab() {
+      const calc = calculateAccounting();
+      const dayCashExpenses = state.expenses.filter(e => e.payerType === 'camp_cash' && e.isDayCash);
+      const hasActualInput = state.actualWalletCash !== '' && state.actualWalletCash !== null && state.actualWalletCash !== undefined;
+      const actualVal = hasActualInput ? Number(state.actualWalletCash) : null;
+      const diff = hasActualInput ? actualVal - calc.expectedWalletBalance : null;
+
+      return `
+        <div class="space-y-4">
+          <!-- リアルタイム財布検算ボード -->
+          <div class="bg-slate-900 text-white rounded-3xl p-5 sm:p-6 shadow-md">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-indigo-300 tracking-wide uppercase">合宿当日 リアルタイム財布検算</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-white/10 text-[11px] font-semibold text-slate-200">手元現金チェック</span>
+            </div>
+
+            <div class="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
+              <div>
+                <p class="text-xs text-slate-400">いま財布にあるべき理論残高</p>
+                <p class="text-3xl font-bold tracking-tight mt-1">${formatYen(calc.expectedWalletBalance)}</p>
+              </div>
+              <div class="text-xs space-y-1 text-slate-300 border-t sm:border-t-0 sm:border-l border-white/10 pt-3 sm:pt-0 sm:pl-4">
+                <div class="flex justify-between"><span>ATM引き出し・チャージ計:</span><span class="font-bold text-emerald-400">+${formatYen(calc.totalWithdrawals)}</span></div>
+                <div class="flex justify-between"><span>当日財布からの支出計:</span><span class="font-bold text-rose-400">-${formatYen(calc.totalDayCashSpent)}</span></div>
+              </div>
+              <div class="bg-white/10 rounded-2xl p-3">
+                <label class="block text-[11px] font-bold text-indigo-200 mb-1">実際の財布の中身を入力（円）</label>
+                <input type="number" value="${hasActualInput ? actualVal : ''}" oninput="updateActualWalletCash(this.value)" placeholder="例：16200" class="w-full px-3 py-2 rounded-xl bg-white text-slate-900 font-bold text-base outline-none focus:ring-2 focus:ring-indigo-400">
+              </div>
+            </div>
+
+            <!-- 検算ステータス表示 -->
+            <div class="mt-4">
+              ${!hasActualInput ? `
+                <div class="rounded-xl bg-white/10 px-4 py-2.5 text-xs text-slate-300">
+                  👆 実際の財布の中身を数えて入力すると、1円単位のズレを即座にチェックします。
+                </div>
+              ` : diff === 0 ? `
+                <div class="rounded-xl bg-emerald-500/20 border border-emerald-400/40 px-4 py-3 text-sm font-bold text-emerald-300 flex items-center gap-2">
+                  <span>✅ 財布の残高がピッタリ一致しています！素晴らしい管理です。</span>
+                </div>
+              ` : `
+                <div class="rounded-xl bg-rose-500/25 border border-rose-400/50 px-4 py-3 text-sm font-bold text-rose-200 flex items-center gap-2">
+                  <span>⚠️ ${formatYen(Math.abs(diff))} のズレ（${diff > 0 ? '手元が多い・支出の付け忘れ等' : '手元が少ない・記録漏れ等'}）があります！</span>
+                </div>
+              `}
+            </div>
+          </div>
+
+          <!-- クイックアクションボタン -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <button onclick="openWithdrawalModal()" class="flex items-center justify-center gap-2 py-3.5 px-4 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm rounded-2xl shadow-sm transition active:scale-95">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+              銀行ATM引き出し・チャージを記録
+            </button>
+            <button onclick="openExpenseModal(null, { payerType: 'camp_cash', isDayCash: true, modalTitle: '当日財布からの支出を記録' })" class="flex items-center justify-center gap-2 py-3.5 px-4 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm rounded-2xl shadow-sm transition active:scale-95">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+              当日財布から支払った支出を追加
+            </button>
+          </div>
+
+          <!-- 2カラム：引き出し履歴 ＆ 当日現金支出履歴 -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- 引き出し履歴 -->
+            <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs">
+              <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+                <h3 class="font-bold text-slate-800 text-sm">🏦 銀行引き出し・チャージ履歴</h3>
+                <span class="text-xs font-bold text-emerald-600">${formatYen(calc.totalWithdrawals)}</span>
+              </div>
+              <div class="divide-y divide-slate-100">
+                ${state.walletWithdrawals.length === 0 ? `
+                  <p class="p-6 text-center text-xs text-slate-400">まだ引き出し記録がありません</p>
+                ` : state.walletWithdrawals.map(w => `
+                  <div class="p-3.5 flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                      <p class="text-[11px] text-slate-400">${escapeHtml(w.date)}</p>
+                      <p class="text-sm font-bold text-slate-800 truncate">${escapeHtml(w.memo)}</p>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                      <span class="font-bold text-emerald-600 text-sm">+${formatYen(w.amount)}</span>
+                      <button onclick="deleteWithdrawal('${w.id}')" class="p-1 text-slate-400 hover:text-rose-600 rounded-lg">✕</button>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- 当日財布からの支出履歴 -->
+            <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs">
+              <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+                <h3 class="font-bold text-slate-800 text-sm">👛 当日財布からの支出（自動連携）</h3>
+                <span class="text-xs font-bold text-rose-600">-${formatYen(calc.totalDayCashSpent)}</span>
+              </div>
+              <div class="divide-y divide-slate-100">
+                ${dayCashExpenses.length === 0 ? `
+                  <p class="p-6 text-center text-xs text-slate-400">当日財布からの支出はまだありません</p>
+                ` : dayCashExpenses.map(e => `
+                  <div class="p-3.5 flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                      <p class="text-[11px] text-slate-400">${escapeHtml(e.date)}</p>
+                      <p class="text-sm font-bold text-slate-800 truncate">${escapeHtml(e.title)}</p>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                      <span class="font-bold text-rose-600 text-sm">-${formatYen(e.amount)}</span>
+                      <button onclick="openExpenseModal('${e.id}')" class="text-xs text-indigo-600 font-semibold hover:underline">編集</button>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function updateActualWalletCash(val) {
+      state.actualWalletCash = val === '' ? '' : Number(val);
+      saveState();
+      // 入力フォーカスを失わないよう検算ステータスのみ再描画せず、軽量に再描画はフォーカス管理で行うか、あるいはDOMを直接更新
+      const calc = calculateAccounting();
+      // 簡易的に全体再描画せず該当UIを更新する代わりに、blur時やリアルタイムで安全に処理するため、ここは次フレームでDOM書き換えではなく直接更新する
+      renderAll();
+      const input = document.querySelector('input[oninput^="updateActualWalletCash"]');
+      if (input) {
+        input.focus();
+        input.setSelectionRange(input.value.length, input.value.length);
+      }
+    }
+
+    function openWithdrawalModal() {
+      openModal(`
+        <div class="p-5 border-b border-slate-100 flex items-center justify-between">
+          <h3 class="font-bold text-slate-900">銀行ATM引き出し・チャージを記録</h3>
+          <button onclick="closeModal()" class="text-slate-400 hover:text-slate-600 p-1">✕</button>
+        </div>
+        <form onsubmit="saveWithdrawal(event)" class="p-5 space-y-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">日付 *</label>
+            <input type="date" id="w-date" value="${getTodayStr()}" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">メモ *</label>
+            <input type="text" id="w-memo" placeholder="例：ゆうちょATM引き出し、当日スタート現金" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">金額（円）*</label>
+            <input type="number" id="w-amount" min="1" step="1000" placeholder="例：50000" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-base font-bold">
+          </div>
+          <div class="flex gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-bold text-sm">キャンセル</button>
+            <button type="submit" class="flex-1 py-2.5 rounded-xl bg-emerald-600 text-white font-bold text-sm">記録する</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function saveWithdrawal(e) {
+      e.preventDefault();
+      state.walletWithdrawals.push({
+        id: generateId('w'),
+        date: document.getElementById('w-date').value,
+        memo: document.getElementById('w-memo').value.trim(),
+        amount: Number(document.getElementById('w-amount').value) || 0
+      });
+      saveState();
+      closeModal();
+      renderAll();
+      showToast('銀行引き出しを記録しました');
+    }
+
+    function deleteWithdrawal(id) {
+      state.walletWithdrawals = state.walletWithdrawals.filter(w => w.id !== id);
+      saveState();
+      renderAll();
+      showToast('引き出し記録を削除しました');
+    }
+
+    // =========================================================================
+    // TAB 5: 欠席者対応＆最終精算
+    // =========================================================================
+    function renderSettlementTab() {
+      const calc = calculateAccounting();
+      const absentResults = calc.memberResults.filter(r => r.member.status === 'absent');
+
+      // 検算の左右両辺チェック
+      // 左辺：集金総額 - (現金支出 + 個別精算済立て替え) ＝ 今手元にあるべき残金
+      // 右辺：全員への最終返金（相殺込み）合計 + 端数プール
+      const leftSide = calc.expectedFundBalance;
+      const rightSide = calc.sumFinalNet + calc.roundingPool;
+      const isBalanced = Math.round(leftSide) === Math.round(rightSide) && calc.zeroTargetExpenses.length === 0;
+
+      return `
+        <div class="space-y-5">
+
+          <!-- 1. 欠席者専用パネル（欠席者が1人以上いる場合に表示） -->
+          ${absentResults.length > 0 ? `
+            <div class="bg-amber-50 border-2 border-amber-300 rounded-3xl p-4 sm:p-5 space-y-4 shadow-xs">
+              <div class="flex items-start gap-3">
+                <div class="w-10 h-10 rounded-2xl bg-amber-400 text-white flex items-center justify-center font-bold text-lg shrink-0 shadow-xs">!</div>
+                <div>
+                  <h2 class="text-base font-bold text-amber-950">欠席者専用・負担額コントロールパネル（${absentResults.length}名）</h2>
+                  <p class="text-xs text-amber-800 mt-0.5">欠席者に「何を負担させて、何を免除するか」をスイッチで一括確認・調整できます。観光代などの二重取りミスを完全に防ぎます。</p>
+                </div>
+              </div>
+
+              ${absentResults.map(res => {
+                const m = res.member;
+                const rawRefund = res.collectedAmount - res.rawCost + res.unsettledAdvance;
+                return `
+                  <div class="bg-white rounded-2xl border border-amber-200 p-4 space-y-3">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100">
+                      <div>
+                        <span class="px-2 py-0.5 text-[10px] font-bold bg-amber-100 text-amber-800 rounded-full">欠席者</span>
+                        <h3 class="text-base font-bold text-slate-900 inline ml-1.5">${escapeHtml(m.name)}</h3>
+                      </div>
+                      <div class="flex items-center gap-3 text-xs sm:text-sm bg-amber-50 px-3 py-2 rounded-xl">
+                        <span>集金 <b class="text-slate-800">${formatYen(res.collectedAmount)}</b></span>
+                        <span>−</span>
+                        <span>負担 <b class="text-rose-600">${formatYen(res.rawCost)}</b></span>
+                        <span>＝</span>
+                        <span class="font-bold text-indigo-700 text-base">返金 ${formatYen(res.finalNet)}</span>
+                      </div>
+                    </div>
+
+                    <div class="space-y-2">
+                      <p class="text-[11px] font-bold text-slate-500">全支出に対する負担ON/OFF（タップで即座に再計算）:</p>
+                      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        ${state.expenses.map(exp => {
+                          const targets = getExpenseTargets(exp);
+                          const isIncluded = targets.includes(m.id);
+                          const sharePreview = isIncluded && targets.length > 0 ? Math.round(exp.amount / targets.length) : 0;
+                          return `
+                            <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl border ${isIncluded ? 'border-amber-300 bg-amber-50/50' : 'border-slate-200 bg-slate-50/50'}">
+                              <div class="min-w-0">
+                                <p class="text-xs font-bold text-slate-800 truncate">${escapeHtml(exp.title)}</p>
+                                <p class="text-[11px] ${isIncluded ? 'text-amber-800 font-semibold' : 'text-slate-400'}">
+                                  ${isIncluded ? `負担あり（約${formatYen(sharePreview)}）` : '免除（0円）'}
+                                </p>
+                              </div>
+                              <button onclick="toggleAbsentExpense('${m.id}', '${exp.id}')" class="shrink-0 px-3 py-1.5 rounded-lg text-[11px] font-bold transition active:scale-95 ${isIncluded ? 'bg-amber-500 text-white' : 'bg-slate-200 text-slate-600 hover:bg-slate-300'}">
+                                ${isIncluded ? '負担する' : '免除中'}
+                              </button>
+                            </div>
+                          `;
+                        }).join('')}
+                      </div>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          ` : ''}
+
+          <!-- 2. 端数丸めシミュレーター -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h2 class="text-sm sm:text-base font-bold text-slate-900">🪙 端数丸めシミュレーター（322円問題対策）</h2>
+                <p class="text-xs text-slate-500 mt-0.5">返金額を切り捨て丸めし、細かい小銭をサークル会計にプールできます。</p>
+              </div>
+              <div class="inline-flex rounded-xl bg-slate-100 p-1 shrink-0">
+                ${[1, 10, 100].map(u => `
+                  <button onclick="setRoundingUnit(${u})" class="px-3.5 py-2 rounded-lg text-xs font-bold transition ${Number(state.roundingUnit) === u ? 'bg-indigo-600 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'}">
+                    ${u}円単位
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+            <div class="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between text-xs sm:text-sm">
+              <span class="text-slate-600">丸めによって発生する端数合計（サークル会計プール額）:</span>
+              <span class="text-base sm:text-lg font-bold text-indigo-600">${formatYen(calc.roundingPool)}</span>
+            </div>
+          </div>
+
+          <!-- 3. 全体辻褄チェック（検算カード） -->
+          <div class="rounded-2xl border-2 ${isBalanced ? 'border-emerald-300 bg-emerald-50/60' : 'border-rose-300 bg-rose-50'} p-4 sm:p-5">
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="text-sm sm:text-base font-bold ${isBalanced ? 'text-emerald-900' : 'text-rose-900'}">
+                ${isBalanced ? '✅ 全体辻褄チェック：1円のズレもなく完全一致' : '⚠️ 検算エラー：割り勘対象が0人の支出があります'}
+              </h2>
+            </div>
+            <div class="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+              <div class="bg-white/80 rounded-xl p-3 border border-slate-200/70 space-y-1">
+                <p class="font-bold text-slate-700 mb-1">① 会計の手元に残るべき残金</p>
+                <div class="flex justify-between"><span>事前集金総額</span><span class="font-semibold">${formatYen(calc.totalCollected)}</span></div>
+                <div class="flex justify-between"><span>− 合宿現金での支出</span><span class="font-semibold text-rose-600">-${formatYen(calc.totalCashExpenses)}</span></div>
+                <div class="flex justify-between"><span>− 個別精算済みの立て替え</span><span class="font-semibold text-rose-600">-${formatYen(calc.totalSettledAdvances)}</span></div>
+                <div class="flex justify-between pt-1 border-t border-slate-200 font-bold text-slate-900">
+                  <span>手元残金（A）</span><span>${formatYen(leftSide)}</span>
+                </div>
+              </div>
+              <div class="bg-white/80 rounded-xl p-3 border border-slate-200/70 space-y-1">
+                <p class="font-bold text-slate-700 mb-1">② 残金の配分（返金＋プール）</p>
+                <div class="flex justify-between"><span>全員への最終返金合計（未精算立替 ${formatYen(calc.totalUnsettledAdvances)} 込）</span><span class="font-semibold">${formatYen(calc.sumFinalNet)}</span></div>
+                <div class="flex justify-between"><span>＋ 端数プール（サークル会計へ）</span><span class="font-semibold text-indigo-600">+${formatYen(calc.roundingPool)}</span></div>
+                <div class="flex justify-between pt-1 border-t border-slate-200 font-bold text-slate-900">
+                  <span>配分合計（B）</span><span>${formatYen(rightSide)}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4. 全員の最終精算・返金一覧 -->
+          <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs">
+            <div class="px-4 py-3.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+              <h2 class="font-bold text-slate-900 text-sm sm:text-base">📋 メンバー別 最終精算・返金一覧</h2>
+              <span class="text-xs text-slate-500">タップで負担内訳を展開</span>
+            </div>
+
+            ${calc.memberResults.length === 0 ? `
+              <p class="p-8 text-center text-sm text-slate-400">メンバーが登録されていません</p>
+            ` : `
+              <div class="divide-y divide-slate-100">
+                ${calc.memberResults.map(res => {
+                  const m = res.member;
+                  const isExpanded = !!expandedMemberIds[m.id];
+                  const isCollect = res.finalNet < 0;
+                  return `
+                    <div class="p-4 ${m.refunded ? 'bg-slate-50/70' : 'bg-white'}">
+                      <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2.5 min-w-0 cursor-pointer flex-1" onclick="toggleMemberBreakdown('${m.id}')">
+                          <span class="text-slate-400 text-xs transition-transform ${isExpanded ? 'rotate-90' : ''}">▶</span>
+                          <div class="min-w-0">
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                              <span class="font-bold text-slate-900 text-sm sm:text-base ${m.refunded ? 'line-through text-slate-400' : ''}">${escapeHtml(m.name)}</span>
+                              ${m.status === 'absent' ? `<span class="px-1.5 py-0.5 text-[10px] font-bold bg-amber-100 text-amber-800 rounded-full">欠席</span>` : ''}
+                              ${!m.collected ? `<span class="px-1.5 py-0.5 text-[10px] font-bold bg-rose-100 text-rose-700 rounded-full">未集金</span>` : ''}
+                            </div>
+                            <p class="text-[11px] text-slate-500 mt-0.5">
+                              集金:${formatYen(res.collectedAmount)} / 負担:${formatYen(res.rawCost)} ${res.unsettledAdvance > 0 ? `/ 立替相殺:+${formatYen(res.unsettledAdvance)}` : ''}
+                            </p>
+                          </div>
+                        </div>
+
+                        <div class="flex items-center gap-3 shrink-0">
+                          <div class="text-right">
+                            <p class="text-[10px] font-bold ${isCollect ? 'text-rose-600' : 'text-indigo-600'}">
+                              ${isCollect ? '追加徴収' : '返金額'}
+                            </p>
+                            <p class="text-base sm:text-lg font-bold ${isCollect ? 'text-rose-600' : 'text-slate-900'}">
+                              ${formatYen(Math.abs(res.finalNet))}
+                            </p>
+                          </div>
+                          <button onclick="toggleMemberRefunded('${m.id}')" class="px-3 py-2 rounded-xl text-xs font-bold transition active:scale-95 ${m.refunded ? 'bg-emerald-500 text-white' : 'bg-slate-100 hover:bg-slate-200 text-slate-700'}">
+                            ${m.refunded ? '✓ 済' : '完了'}
+                          </button>
+                        </div>
+                      </div>
+
+                      <!-- 負担内訳展開 -->
+                      ${isExpanded ? `
+                        <div class="mt-3 ml-5 p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1.5 animate-fade-in">
+                          <p class="font-bold text-slate-700">負担額の内訳（計 ${res.breakdown.length}件）:</p>
+                          ${res.breakdown.length === 0 ? `<p class="text-slate-400">負担する支出はありません</p>` : res.breakdown.map(b => `
+                            <div class="flex justify-between text-slate-600">
+                              <span class="truncate pr-2">・${escapeHtml(b.title)} <span class="text-[10px] text-slate-400">(${formatYen(b.totalAmount)} ÷ ${b.targetCount}人)</span></span>
+                              <span class="font-semibold shrink-0">${formatYen(b.share)}</span>
+                            </div>
+                          `).join('')}
+                          <div class="pt-1.5 border-t border-slate-200 flex justify-between font-bold text-slate-800">
+                            <span>厳密精算額（丸め前）</span>
+                            <span>${res.rawNet >= 0 ? '返金 ' : '徴収 '}${Math.abs(Math.round(res.rawNet * 10) / 10).toLocaleString()}円</span>
+                          </div>
+                        </div>
+                      ` : ''}
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            `}
+          </div>
+
+          <!-- 5. LINE共有用テキスト自動生成＆コピー -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="font-bold text-slate-900 text-sm sm:text-base">💬 LINEグループ報告用テキスト</h2>
+              <button onclick="copyLineReport()" class="inline-flex items-center gap-1.5 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl shadow-sm transition active:scale-95">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"/></svg>
+                ワンタップでコピー
+              </button>
+            </div>
+            <textarea id="line-report-text" readonly rows="10" class="w-full p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-mono text-slate-700 leading-relaxed outline-none">${escapeHtml(generateLineReportText(calc))}</textarea>
+          </div>
+
+        </div>
+      `;
+    }
+
+    // 欠席者パネルから支出の負担ON/OFFを切り替え
+    function toggleAbsentExpense(memberId, expenseId) {
+      const exp = state.expenses.find(e => e.id === expenseId);
+      if (!exp) return;
+
+      const currentTargets = getExpenseTargets(exp);
+      const isIncluded = currentTargets.includes(memberId);
+
+      // customモードへ変換して対象者を追加・削除
+      exp.splitMode = 'custom';
+      if (isIncluded) {
+        exp.targetMemberIds = currentTargets.filter(id => id !== memberId);
+      } else {
+        exp.targetMemberIds = [...currentTargets, memberId];
+      }
+
+      saveState();
+      renderAll();
+      showToast(isIncluded ? 'この支出を欠席者から免除しました' : 'この支出を欠席者の負担に含めました');
+    }
+
+    function setRoundingUnit(unit) {
+      state.roundingUnit = unit;
+      saveState();
+      renderAll();
+    }
+
+    function toggleMemberBreakdown(memberId) {
+      expandedMemberIds[memberId] = !expandedMemberIds[memberId];
+      renderAll();
+    }
+
+    function toggleMemberRefunded(memberId) {
+      const m = state.members.find(x => x.id === memberId);
+      if (!m) return;
+      m.refunded = !m.refunded;
+      saveState();
+      renderAll();
+    }
+
+    function generateLineReportText(calc) {
+      const lines = [];
+      lines.push(`【${state.campName} 精算報告】`);
+      lines.push(`お疲れ様でした！合宿の会計精算が完了しました。`);
+      lines.push(``);
+      lines.push(`■ 全体収支`);
+      lines.push(`・集金総額：${formatYen(calc.totalCollected)}`);
+      lines.push(`・支出総額：${formatYen(calc.totalExpenses)}`);
+      if (calc.roundingPool > 0) {
+        lines.push(`・端数プール：${formatYen(calc.roundingPool)}（${state.roundingUnit}円単位丸め・サークル会計へ）`);
+      }
+      lines.push(``);
+      lines.push(`■ 各自の精算額`);
+      calc.memberResults.forEach(res => {
+        const m = res.member;
+        const tag = m.status === 'absent' ? '（欠席）' : '';
+        const advNote = res.unsettledAdvance > 0 ? ` ※立替${formatYen(res.unsettledAdvance)}相殺込` : '';
+        if (res.finalNet >= 0) {
+          lines.push(`・${m.name}${tag}：返金 ${formatYen(res.finalNet)}${advNote}`);
+        } else {
+          lines.push(`・${m.name}${tag}：徴収 ${formatYen(Math.abs(res.finalNet))}${advNote}`);
+        }
+      });
+      lines.push(``);
+      lines.push(`返金はPayPayまたは手渡しで行います！確認よろしくお願いします。`);
+      return lines.join('\n');
+    }
+
+    function copyLineReport() {
+      const txt = document.getElementById('line-report-text').value;
+      copyToClipboard(txt);
+    }
+
+    // =========================================================================
+    // 設定・データ管理モーダル（JSONエクスポート/インポート・サンプル切替）
+    // =========================================================================
+    function openSettingsModal() {
+      openModal(`
+        <div class="p-5 border-b border-slate-100 flex items-center justify-between">
+          <h3 class="font-bold text-slate-900">⚙️ 合宿設定・データ管理</h3>
+          <button onclick="closeModal()" class="text-slate-400 hover:text-slate-600 p-1">✕</button>
+        </div>
+        <div class="p-5 space-y-5 overflow-y-auto">
+          <!-- 合宿名変更 -->
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">合宿・イベント名</label>
+            <div class="flex gap-2">
+              <input type="text" id="s-camp-name" value="${escapeHtml(state.campName)}" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-indigo-500">
+              <button onclick="saveCampName()" class="px-4 py-2 bg-indigo-600 text-white text-xs font-bold rounded-xl">変更</button>
+            </div>
+          </div>
+
+          <!-- バックアップ・引き継ぎ -->
+          <div class="space-y-2">
+            <p class="text-xs font-bold text-slate-600">データの引き継ぎ・バックアップ（JSON）</p>
+            <div class="grid grid-cols-2 gap-2">
+              <button onclick="exportJson()" class="py-2.5 px-3 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold rounded-xl flex items-center justify-center gap-1.5">
+                ⬇️ JSON書き出し
+              </button>
+              <button onclick="document.getElementById('json-import-input').click()" class="py-2.5 px-3 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold rounded-xl flex items-center justify-center gap-1.5">
+                ⬆️ JSON読み込み
+              </button>
+            </div>
+            <p class="text-[11px] text-slate-400">書き出したファイルをLINE等で他の幹事に送れば、そのままデータを引き継げます。</p>
+          </div>
+
+          <!-- 初期化・サンプル読み込み -->
+          <div class="pt-3 border-t border-slate-100 space-y-2">
+            <p class="text-xs font-bold text-slate-600">データ切り替え</p>
+            <button onclick="confirmLoadSample()" class="w-full py-2.5 px-3 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold rounded-xl">
+              🧪 サンプルデータを読み込む（お試し用）
+            </button>
+            <button onclick="confirmResetBlank()" class="w-full py-2.5 px-3 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold rounded-xl">
+              🗑️ 全データを消去してまっさらから開始（春合宿用）
+            </button>
+          </div>
+        </div>
+      `);
+    }
+
+    function saveCampName() {
+      const val = document.getElementById('s-camp-name').value.trim();
+      if (!val) return;
+      state.campName = val;
+      saveState();
+      renderAll();
+      showToast('合宿名を更新しました');
+    }
+
+    function exportJson() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `camp_accounting_${getTodayStr()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('JSONファイルを書き出しました');
+    }
+
+    function handleJsonImport(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!parsed || !Array.isArray(parsed.members) || !Array.isArray(parsed.expenses)) {
+            throw new Error('不正なフォーマット');
+          }
+          state = parsed;
+          saveState();
+          closeModal();
+          renderAll();
+          showToast('データを読み込みました！');
+        } catch (err) {
+          showToast('JSONファイルの読み込みに失敗しました', 'error');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function confirmLoadSample() {
+      openConfirmModal(
+        'サンプルデータを読み込みますか？',
+        '現在のデータは上書きされます。必要であれば先にJSON書き出しでバックアップしてください。',
+        () => {
+          state = createSampleData();
+          saveState();
+          renderAll();
+          showToast('サンプルデータを読み込みました');
+        }
+      );
+    }
+
+    function confirmResetBlank() {
+      openConfirmModal(
+        'まっさらな状態で開始しますか？',
+        '現在のメンバー・支出・財布データがすべて消去され、春合宿用の空データになります。',
+        () => {
+          state = createBlankData();
+          saveState();
+          currentTab = 'members';
+          renderAll();
+          showToast('まっさらな状態で開始しました！メンバーを追加しましょう');
+        }
+      );
+    }
+
+    // =========================================================================
+    // 汎用モーダル＆確認モーダル制御（confirm()の代わり）
+    // =========================================================================
+    function openModal(html) {
+      document.getElementById('modal-container').innerHTML = html;
+      document.getElementById('modal-overlay').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal() {
+      document.getElementById('modal-overlay').classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
+    let pendingConfirmCallback = null;
+    function openConfirmModal(title, message, onConfirm) {
+      pendingConfirmCallback = onConfirm;
+      openModal(`
+        <div class="p-5 space-y-4">
+          <h3 class="font-bold text-slate-900 text-base">${escapeHtml(title)}</h3>
+          <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">${escapeHtml(message)}</p>
+          <div class="flex gap-2 pt-2">
+            <button onclick="closeModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-bold text-sm">キャンセル</button>
+            <button onclick="executeConfirm()" class="flex-1 py-2.5 rounded-xl bg-rose-600 text-white font-bold text-sm">実行する</button>
+          </div>
+        </div>
+      `);
+    }
+
+    function executeConfirm() {
+      const cb = pendingConfirmCallback;
+      pendingConfirmCallback = null;
+      closeModal();
+      if (typeof cb === 'function') cb();
+    }
+
+    // モーダル外クリックで閉じる
+    document.getElementById('modal-overlay').addEventListener('click', function(e) {
+      if (e.target === this) closeModal();
+    });
+
+    // =========================================================================
+    // 初期化
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      renderAll();
+    });
+  </script>
+</body>
+</html>

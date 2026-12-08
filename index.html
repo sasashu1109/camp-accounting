@@ -118,7 +118,7 @@
         </span>
         <div class="text-xs sm:text-sm text-indigo-900">
           <p class="font-bold">お試しサンプルデータ表示中</p>
-          <p class="text-indigo-700 mt-0.5">お風呂あり/なし・欠席者の観光代4,300円免除・立て替え・当日財布管理を体験できます。</p>
+          <p class="text-indigo-700 mt-0.5">部費からの追加収入10万円・お風呂あり/なし・欠席者の観光代免除・立て替え・当日財布管理を体験できます。</p>
         </div>
       </div>
       <button onclick="confirmResetBlank()" class="shrink-0 px-3.5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl shadow-sm transition active:scale-95">
@@ -185,15 +185,17 @@
 
     const DEPARTMENTS = [
       '',
-      '写真学科',
-      '映画学科',
-      '美術学科',
-      'デザイン学科',
-      '文芸学科',
-      '音楽学科',
-      '放送学科',
-      '演劇学科',
-      'その他'
+      '数学科',
+      '物理学科',
+      '都市環境学科',
+      '精密機械工学科',
+      '電気電子情報通信工学科',
+      '応用化学科',
+      'ビジネスデータサイエンス学科',
+      '情報工学科',
+      '生命科学科',
+      '人間総合理工学科',
+      '他学部・その他'
     ];
 
     // =========================================================================
@@ -208,13 +210,13 @@
         roundingUnit: 100, // 1, 10, 100
         actualWalletCash: 16200, // 当日財布の実際の中身（初期は理論値と一致させておく）
         members: [
-          { id: 'm1', name: '田中（幹事）', department: '写真学科', expectedFee: 20000, collected: true, collectedDate: '2026-03-01', paymentMethod: '現金', status: 'attending', refunded: false },
-          { id: 'm2', name: '佐藤', department: '映画学科', expectedFee: 20000, collected: true, collectedDate: '2026-03-02', paymentMethod: 'PayPay', status: 'attending', refunded: false },
-          { id: 'm3', name: '鈴木', department: 'デザイン学科', expectedFee: 20000, collected: true, collectedDate: '2026-03-02', paymentMethod: '現金', status: 'attending', refunded: false },
-          { id: 'm4', name: '高橋', department: '写真学科', expectedFee: 20000, collected: true, collectedDate: '2026-03-03', paymentMethod: '振込', status: 'attending', refunded: false },
-          { id: 'm5', name: '伊藤', department: '文芸学科', expectedFee: 20000, collected: true, collectedDate: '2026-03-04', paymentMethod: 'PayPay', status: 'attending', refunded: false },
-          { id: 'm6', name: '渡辺（当日欠席）', department: '放送学科', expectedFee: 20000, collected: true, collectedDate: '2026-03-01', paymentMethod: '現金', status: 'absent', refunded: false },
-          { id: 'm7', name: '山本', department: '美術学科', expectedFee: 20000, collected: false, collectedDate: '', paymentMethod: '現金', status: 'attending', refunded: false },
+          { id: 'm1', name: '田中（幹事）', department: '情報工学科', expectedFee: 20000, collected: true, collectedDate: '2026-03-01', paymentMethod: '現金', status: 'attending', refunded: false },
+          { id: 'm2', name: '佐藤', department: '電気電子情報通信工学科', expectedFee: 20000, collected: true, collectedDate: '2026-03-02', paymentMethod: 'PayPay', status: 'attending', refunded: false },
+          { id: 'm3', name: '鈴木', department: '精密機械工学科', expectedFee: 20000, collected: true, collectedDate: '2026-03-02', paymentMethod: '現金', status: 'attending', refunded: false },
+          { id: 'm4', name: '高橋', department: '応用化学科', expectedFee: 20000, collected: true, collectedDate: '2026-03-03', paymentMethod: '振込', status: 'attending', refunded: false },
+          { id: 'm5', name: '伊藤', department: 'ビジネスデータサイエンス学科', expectedFee: 20000, collected: true, collectedDate: '2026-03-04', paymentMethod: 'PayPay', status: 'attending', refunded: false },
+          { id: 'm6', name: '渡辺（当日欠席）', department: '都市環境学科', expectedFee: 20000, collected: true, collectedDate: '2026-03-01', paymentMethod: '現金', status: 'absent', refunded: false },
+          { id: 'm7', name: '山本', department: '人間総合理工学科', expectedFee: 20000, collected: false, collectedDate: '', paymentMethod: '現金', status: 'attending', refunded: false },
         ],
         expenses: [
           {
@@ -314,6 +316,19 @@
             receiptImage: ''
           }
         ],
+        extraIncomes: [
+          {
+            id: 'inc1',
+            date: '2026-03-05',
+            title: '部費からの合宿補助金',
+            amount: 100000,
+            method: '口座振込',
+            isDayCash: false,
+            splitMode: 'attendees',
+            targetMemberIds: [],
+            memo: 'サークル部費会計より合宿補助として繰入（参加者6名に均等還元）'
+          }
+        ],
         walletWithdrawals: [
           { id: 'w1', date: '2026-03-10', memo: 'ゆうちょATM引き出し（当日用）', amount: 80000 },
           { id: 'w2', date: '2026-03-11', memo: 'コンビニATM追加引き出し', amount: 20000 },
@@ -329,6 +344,7 @@
         roundingUnit: 100,
         actualWalletCash: '',
         members: [],
+        extraIncomes: [],
         expenses: [],
         walletWithdrawals: []
       };
@@ -348,6 +364,8 @@
         if (raw) {
           const parsed = JSON.parse(raw);
           if (parsed && Array.isArray(parsed.members) && Array.isArray(parsed.expenses)) {
+            if (!Array.isArray(parsed.extraIncomes)) parsed.extraIncomes = [];
+            if (!Array.isArray(parsed.walletWithdrawals)) parsed.walletWithdrawals = [];
             return parsed;
           }
         }
@@ -444,15 +462,23 @@
     // =========================================================================
     // 会計計算エンジン（1円のズレも出さない完全検算ロジック）
     // =========================================================================
-    function getExpenseTargets(expense) {
+    function getSplitTargets(item) {
       const validIds = new Set(state.members.map(m => m.id));
-      if (expense.splitMode === 'attendees') {
+      if (item.splitMode === 'attendees') {
         return state.members.filter(m => m.status === 'attending').map(m => m.id);
-      } else if (expense.splitMode === 'all') {
+      } else if (item.splitMode === 'all') {
         return state.members.map(m => m.id);
       } else {
-        return (expense.targetMemberIds || []).filter(id => validIds.has(id));
+        return (item.targetMemberIds || []).filter(id => validIds.has(id));
       }
+    }
+
+    function getExpenseTargets(expense) {
+      return getSplitTargets(expense);
+    }
+
+    function getIncomeTargets(income) {
+      return getSplitTargets(income);
     }
 
     function calculateAccounting() {
@@ -460,11 +486,13 @@
       const totalExpected = state.members.reduce((sum, m) => sum + Number(m.expectedFee), 0);
       const totalUncollected = totalExpected - totalCollected;
 
+      let totalExtraIncome = 0;        // 部費からの補助・追加収入合計
       let totalExpenses = 0;
       let totalCashExpenses = 0;       // 合宿現金から支払われた支出
       let totalSettledAdvances = 0;    // 個別精算済みの立て替え
       let totalUnsettledAdvances = 0;  // 未精算の立て替え（最終返金時に相殺）
       const zeroTargetExpenses = [];   // 対象人数が0人の異常な支出
+      const zeroTargetIncomes = [];    // 対象人数が0人の異常な追加収入
 
       // メンバーごとの集計マップ初期化
       const memberMap = {};
@@ -473,12 +501,40 @@
           member: m,
           collectedAmount: m.collected ? Number(m.expectedFee) : 0,
           rawCost: 0,
+          incomeCredit: 0, // 部費補助・追加収入の還元額
           breakdown: [], // { expenseId, title, share, totalAmount, targetCount }
+          incomeBreakdown: [], // { incomeId, title, share, totalAmount, targetCount }
           unsettledAdvance: 0,
           settledAdvance: 0,
           rawNet: 0,     // 厳密な最終返金額（マイナスは徴収額）
           finalNet: 0,   // 丸め後の最終返金額（マイナスは徴収額）
         };
+      });
+
+      // 追加収入（部費補助など）をメンバーに還元配分
+      (state.extraIncomes || []).forEach(inc => {
+        const amt = Number(inc.amount) || 0;
+        const targets = getIncomeTargets(inc);
+
+        if (targets.length === 0) {
+          zeroTargetIncomes.push(inc);
+          return;
+        }
+
+        totalExtraIncome += amt;
+        const share = amt / targets.length;
+        targets.forEach(mid => {
+          if (memberMap[mid]) {
+            memberMap[mid].incomeCredit += share;
+            memberMap[mid].incomeBreakdown.push({
+              incomeId: inc.id,
+              title: inc.title,
+              share: share,
+              totalAmount: amt,
+              targetCount: targets.length
+            });
+          }
+        });
       });
 
       // 各支出をメンバーに配分
@@ -529,8 +585,8 @@
 
       const memberResults = state.members.map(m => {
         const rec = memberMap[m.id];
-        // 厳密精算額 ＝ 集金済み額 － 本来負担額 ＋ 未精算立て替え額
-        rec.rawNet = rec.collectedAmount - rec.rawCost + rec.unsettledAdvance;
+        // 厳密精算額 ＝ 集金済み額 － 本来負担額 ＋ 部費補助等還元額 ＋ 未精算立て替え額
+        rec.rawNet = rec.collectedAmount - rec.rawCost + rec.incomeCredit + rec.unsettledAdvance;
         // 浮動小数点の微小誤差（例: 199.99999999997）を補正してから切り捨て丸め
         const epsilonAdjusted = rec.rawNet + 1e-7;
         rec.finalNet = Math.floor(epsilonAdjusted / unit) * unit;
@@ -538,26 +594,33 @@
         return rec;
       });
 
+      // 総収入（メンバー集金済み ＋ 部費等の追加収入）
+      const totalIncome = totalCollected + totalExtraIncome;
+
       // 会計残高（今、合宿会計の手元・口座に残っているはずの純現金）
-      // ＝ 集金総額 － (現金支出 ＋ 個別精算済み立て替え)
-      // ＝ 集金総額 － 総支出 ＋ 未精算立て替え
-      const expectedFundBalance = totalCollected - (totalCashExpenses + totalSettledAdvances);
+      // ＝ (メンバー集金総額 ＋ 追加収入) － (現金支出 ＋ 個別精算済み立て替え)
+      const expectedFundBalance = totalIncome - (totalCashExpenses + totalSettledAdvances);
 
       // 端数プール（サークル会計に残る余剰金）
       // ＝ 会計残高 － 全員への最終返金（相殺込み）合計
       const roundingPool = expectedFundBalance - sumFinalNet;
 
       // 当日財布の計算
-      const totalWithdrawals = state.walletWithdrawals.reduce((s, w) => s + (Number(w.amount) || 0), 0);
+      const totalWithdrawals = (state.walletWithdrawals || []).reduce((s, w) => s + (Number(w.amount) || 0), 0);
+      const totalDayCashExtraIncome = (state.extraIncomes || [])
+        .filter(inc => inc.isDayCash && getIncomeTargets(inc).length > 0)
+        .reduce((s, inc) => s + (Number(inc.amount) || 0), 0);
       const totalDayCashSpent = state.expenses
         .filter(e => e.payerType === 'camp_cash' && e.isDayCash)
         .reduce((s, e) => s + (Number(e.amount) || 0), 0);
-      const expectedWalletBalance = totalWithdrawals - totalDayCashSpent;
+      const expectedWalletBalance = totalWithdrawals + totalDayCashExtraIncome - totalDayCashSpent;
 
       return {
         totalCollected,
         totalExpected,
         totalUncollected,
+        totalExtraIncome,
+        totalIncome,
         totalExpenses,
         totalCashExpenses,
         totalSettledAdvances,
@@ -566,8 +629,10 @@
         sumFinalNet,
         roundingPool,
         zeroTargetExpenses,
+        zeroTargetIncomes,
         memberResults,
         totalWithdrawals,
+        totalDayCashExtraIncome,
         totalDayCashSpent,
         expectedWalletBalance
       };
@@ -687,16 +752,17 @@ let memberSort = 'default'; // 'default' | 'uncollected' | 'department' | 'name'
               <div class="w-full bg-slate-100 h-1.5 rounded-full mt-2 overflow-hidden">
                 <div class="bg-emerald-500 h-full rounded-full transition-all" style="width:${progressPct}%"></div>
               </div>
+              <p class="text-[11px] text-slate-400 mt-1">未集金: ${formatYen(calc.totalUncollected)}</p>
             </div>
             <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs">
-              <p class="text-xs font-medium text-slate-500">集金済み総額</p>
+              <p class="text-xs font-medium text-slate-500">メンバー集金済</p>
               <p class="text-xl font-bold text-emerald-600 mt-1">${formatYen(calc.totalCollected)}</p>
               <p class="text-[11px] text-slate-400 mt-1">予定総額: ${formatYen(calc.totalExpected)}</p>
             </div>
-            <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs">
-              <p class="text-xs font-medium text-slate-500">未集金総額</p>
-              <p class="text-xl font-bold ${calc.totalUncollected > 0 ? 'text-rose-600' : 'text-slate-400'} mt-1">${formatYen(calc.totalUncollected)}</p>
-              <p class="text-[11px] text-slate-400 mt-1">未集金: ${totalMembers - collectedCount}名</p>
+            <div class="bg-white rounded-2xl p-4 border border-blue-200 bg-blue-50/20 shadow-xs">
+              <p class="text-xs font-medium text-blue-700">追加収入（部費等）</p>
+              <p class="text-xl font-bold text-blue-600 mt-1">+${formatYen(calc.totalExtraIncome)}</p>
+              <p class="text-[11px] text-slate-500 mt-1">総収入計: <b class="text-slate-700">${formatYen(calc.totalIncome)}</b></p>
             </div>
             <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs flex flex-col justify-between">
               <p class="text-xs font-medium text-slate-500">基本集金額</p>
@@ -705,6 +771,64 @@ let memberSort = 'default'; // 'default' | 'uncollected' | 'department' | 'name'
                 <button onclick="openDefaultFeeModal()" class="text-xs font-semibold text-indigo-600 bg-indigo-50 hover:bg-indigo-100 px-2.5 py-1 rounded-lg">変更</button>
               </div>
             </div>
+          </div>
+
+          <!-- 追加収入（部費からの補助・繰入）セクション -->
+          <div class="bg-white rounded-2xl border border-blue-200 p-4 shadow-xs space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="w-7 h-7 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center font-bold text-sm">💰</span>
+                <div>
+                  <h2 class="text-sm font-bold text-slate-900">追加収入・部費からの補助（${(state.extraIncomes || []).length}件）</h2>
+                  <p class="text-[11px] text-slate-500">部費からの補填や協賛金などを登録すると、対象メンバーの返金額に自動還元されます</p>
+                </div>
+              </div>
+              <button onclick="openIncomeModal()" class="shrink-0 inline-flex items-center gap-1 px-3 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-xl shadow-xs transition active:scale-95">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+                追加収入を記録
+              </button>
+            </div>
+
+            ${(state.extraIncomes || []).length === 0 ? `
+              <div class="text-center py-3 px-4 rounded-xl bg-slate-50 border border-dashed border-slate-200 text-xs text-slate-400">
+                部費からの追加収入や補填がある場合は右上の「追加収入を記録」から入力できます
+              </div>
+            ` : `
+              <div class="space-y-2">
+                ${(state.extraIncomes || []).map(inc => {
+                  const targets = getIncomeTargets(inc);
+                  const perPerson = targets.length > 0 ? Math.round(inc.amount / targets.length) : 0;
+                  const splitLabel = inc.splitMode === 'attendees'
+                    ? `参加者に還元 (${targets.length}人)`
+                    : inc.splitMode === 'all'
+                    ? `全員に還元 (${targets.length}人)`
+                    : `個別還元 (${targets.length}人)`;
+                  return `
+                    <div class="p-3 rounded-xl bg-blue-50/40 border border-blue-100 flex items-center justify-between gap-3">
+                      <div class="min-w-0">
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                          <span class="text-[11px] text-slate-400">${escapeHtml(inc.date || '')}</span>
+                          <span class="px-2 py-0.5 text-[10px] font-bold bg-blue-100 text-blue-700 rounded-full">${escapeHtml(inc.method || '口座振込')}</span>
+                          ${inc.isDayCash ? `<span class="px-2 py-0.5 text-[10px] font-bold bg-teal-100 text-teal-700 rounded-full">当日財布入金</span>` : ''}
+                          <span class="px-2 py-0.5 text-[10px] font-semibold bg-white text-slate-600 border border-slate-200 rounded-full">${splitLabel}${targets.length > 0 ? `・約${formatYen(perPerson)}/人` : ''}</span>
+                        </div>
+                        <p class="font-bold text-slate-900 text-sm mt-1 truncate">${escapeHtml(inc.title)}</p>
+                        ${inc.memo ? `<p class="text-[11px] text-slate-500 mt-0.5 truncate">${escapeHtml(inc.memo)}</p>` : ''}
+                      </div>
+                      <div class="flex items-center gap-2 shrink-0">
+                        <span class="font-bold text-blue-600 text-base">+${formatYen(inc.amount)}</span>
+                        <button onclick="openIncomeModal('${inc.id}')" class="p-1.5 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition" title="編集">
+                          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                        </button>
+                        <button onclick="confirmDeleteIncome('${inc.id}')" class="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition" title="削除">
+                          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                        </button>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            `}
           </div>
 
           <!-- 欠席者アラート誘導 -->
@@ -906,7 +1030,7 @@ let memberSort = 'default'; // 'default' | 'uncollected' | 'department' | 'name'
             <input type="text" id="m-name" value="${m ? escapeHtml(m.name) : ''}" placeholder="例：山田 太郎（2年）" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none text-sm">
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">学科（任意）</label>
+            <label class="block text-xs font-bold text-slate-600 mb-1">学科（中央大学理工学部・任意）</label>
             <select id="m-department" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none text-sm bg-white">
               ${renderDepartmentOptions(m ? (m.department || '') : '')}
             </select>
@@ -1103,9 +1227,171 @@ let memberSort = 'default'; // 'default' | 'uncollected' | 'department' | 'name'
               exp.payerMemberId = '';
             }
           });
+          (state.extraIncomes || []).forEach(inc => {
+            if (inc.targetMemberIds) {
+              inc.targetMemberIds = inc.targetMemberIds.filter(tid => tid !== id);
+            }
+          });
           saveState();
           renderAll();
           showToast(`${m.name}さんを削除しました`);
+        }
+      );
+    }
+
+    function openIncomeModal(editId = null) {
+      const inc = editId ? (state.extraIncomes || []).find(x => x.id === editId) : null;
+      const defaultSplitMode = inc ? inc.splitMode : 'attendees';
+      const selectedCustomIds = new Set(inc ? (inc.targetMemberIds || []) : state.members.filter(m => m.status === 'attending').map(m => m.id));
+
+      openModal(`
+        <div class="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between shrink-0">
+          <h3 class="font-bold text-slate-900">${inc ? '追加収入を編集' : '💰 追加収入・部費補助を記録'}</h3>
+          <button onclick="closeModal()" class="text-slate-400 hover:text-slate-600 p-1">✕</button>
+        </div>
+        <form onsubmit="saveIncome(event, '${editId || ''}')" class="p-4 sm:p-5 space-y-4 overflow-y-auto">
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">日付 *</label>
+              <input type="date" id="inc-date" value="${inc ? inc.date : getTodayStr()}" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">受取方法</label>
+              <select id="inc-method" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+                <option value="口座振込" ${!inc || inc.method === '口座振込' ? 'selected' : ''}>口座振込・部費繰入</option>
+                <option value="現金" ${inc && inc.method === '現金' ? 'selected' : ''}>現金</option>
+                <option value="PayPay" ${inc && inc.method === 'PayPay' ? 'selected' : ''}>PayPay</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">項目名・収入元 *</label>
+            <input type="text" id="inc-title" value="${inc ? escapeHtml(inc.title) : ''}" placeholder="例：部費からの合宿補助、OBからの差し入れ" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 outline-none text-sm">
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">金額（円）*</label>
+            <input type="number" id="inc-amount" value="${inc ? inc.amount : ''}" min="1" placeholder="例：100000" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 outline-none text-base font-bold text-blue-700">
+          </div>
+
+          <div class="p-3 rounded-xl bg-teal-50/70 border border-teal-200">
+            <label class="flex items-center gap-2 text-xs font-semibold text-teal-900 cursor-pointer">
+              <input type="checkbox" id="inc-is-day-cash" ${inc && inc.isDayCash ? 'checked' : ''} class="w-4 h-4 rounded text-teal-600">
+              当日の手元財布（現金）に直接入れた（当日財布の残高に加算）
+            </label>
+          </div>
+
+          <!-- 還元対象 -->
+          <div class="p-3.5 rounded-xl bg-blue-50/60 border border-blue-200 space-y-2.5">
+            <label class="block text-xs font-bold text-blue-900">誰に還元するか（負担軽減の配分先）</label>
+            <div class="space-y-1.5 text-xs">
+              <label class="flex items-center gap-2 p-2 rounded-lg bg-white border border-blue-100 cursor-pointer">
+                <input type="radio" name="inc-split-mode" value="attendees" ${defaultSplitMode === 'attendees' ? 'checked' : ''} onchange="toggleIncomeSplitUI()" class="text-blue-600">
+                <span class="font-bold text-slate-800">参加者全員に均等還元</span>
+                <span class="text-[11px] text-slate-500">（欠席者は対象外）</span>
+              </label>
+              <label class="flex items-center gap-2 p-2 rounded-lg bg-white border border-blue-100 cursor-pointer">
+                <input type="radio" name="inc-split-mode" value="all" ${defaultSplitMode === 'all' ? 'checked' : ''} onchange="toggleIncomeSplitUI()" class="text-blue-600">
+                <span class="font-bold text-slate-800">全員に均等還元</span>
+                <span class="text-[11px] text-slate-500">（欠席者も含む）</span>
+              </label>
+              <label class="flex items-center gap-2 p-2 rounded-lg bg-white border border-blue-100 cursor-pointer">
+                <input type="radio" name="inc-split-mode" value="custom" ${defaultSplitMode === 'custom' ? 'checked' : ''} onchange="toggleIncomeSplitUI()" class="text-blue-600">
+                <span class="font-bold text-slate-800">還元する人を個別に選ぶ</span>
+                <span class="text-[11px] text-slate-500">（学年限定補助など）</span>
+              </label>
+            </div>
+
+            <div id="inc-custom-targets" class="${defaultSplitMode === 'custom' ? '' : 'hidden'} pt-2 border-t border-blue-100">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-[11px] font-bold text-blue-800">還元する人を選択:</span>
+                <div class="flex gap-2 text-[11px]">
+                  <button type="button" onclick="selectIncomeCustomTargets('all')" class="text-blue-600 font-bold hover:underline">全員</button>
+                  <button type="button" onclick="selectIncomeCustomTargets('attendees')" class="text-blue-600 font-bold hover:underline">参加者のみ</button>
+                  <button type="button" onclick="selectIncomeCustomTargets('none')" class="text-slate-500 hover:underline">解除</button>
+                </div>
+              </div>
+              <div class="grid grid-cols-2 gap-1.5 max-h-40 overflow-y-auto">
+                ${state.members.map(m => `
+                  <label class="flex items-center gap-2 p-2 rounded-lg bg-white border border-slate-200 text-xs cursor-pointer">
+                    <input type="checkbox" class="inc-target-cb rounded text-blue-600" value="${m.id}" data-status="${m.status}" ${selectedCustomIds.has(m.id) ? 'checked' : ''}>
+                    <span class="truncate ${m.status === 'absent' ? 'text-amber-700 font-medium' : 'text-slate-700'}">${escapeHtml(m.name)}</span>
+                  </label>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">メモ（任意）</label>
+            <input type="text" id="inc-memo" value="${inc ? escapeHtml(inc.memo) : ''}" placeholder="例：部費会計から合宿補助金として受領" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs outline-none focus:ring-2 focus:ring-blue-500">
+          </div>
+
+          <div class="flex gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-bold text-sm">キャンセル</button>
+            <button type="submit" class="flex-1 py-2.5 rounded-xl bg-blue-600 text-white font-bold text-sm">保存する</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function toggleIncomeSplitUI() {
+      const val = document.querySelector('input[name="inc-split-mode"]:checked').value;
+      document.getElementById('inc-custom-targets').classList.toggle('hidden', val !== 'custom');
+    }
+
+    function selectIncomeCustomTargets(mode) {
+      document.querySelectorAll('.inc-target-cb').forEach(cb => {
+        if (mode === 'all') cb.checked = true;
+        else if (mode === 'none') cb.checked = false;
+        else if (mode === 'attendees') cb.checked = cb.dataset.status === 'attending';
+      });
+    }
+
+    function saveIncome(e, editId) {
+      e.preventDefault();
+      if (!Array.isArray(state.extraIncomes)) state.extraIncomes = [];
+      const date = document.getElementById('inc-date').value;
+      const method = document.getElementById('inc-method').value;
+      const title = document.getElementById('inc-title').value.trim();
+      const amount = Number(document.getElementById('inc-amount').value) || 0;
+      const isDayCash = document.getElementById('inc-is-day-cash').checked;
+      const splitMode = document.querySelector('input[name="inc-split-mode"]:checked').value;
+      const targetMemberIds = splitMode === 'custom'
+        ? Array.from(document.querySelectorAll('.inc-target-cb:checked')).map(cb => cb.value)
+        : [];
+      const memo = document.getElementById('inc-memo').value.trim();
+
+      if (editId) {
+        const inc = state.extraIncomes.find(x => x.id === editId);
+        if (inc) {
+          Object.assign(inc, { date, method, title, amount, isDayCash, splitMode, targetMemberIds, memo });
+        }
+      } else {
+        state.extraIncomes.push({
+          id: generateId('inc'),
+          date, method, title, amount, isDayCash, splitMode, targetMemberIds, memo
+        });
+      }
+
+      saveState();
+      closeModal();
+      renderAll();
+      showToast(editId ? '追加収入を更新しました' : `追加収入「${title}」を記録しました`);
+    }
+
+    function confirmDeleteIncome(id) {
+      const inc = (state.extraIncomes || []).find(x => x.id === id);
+      if (!inc) return;
+      openConfirmModal(
+        '追加収入を削除しますか？',
+        `「${inc.title}（${formatYen(inc.amount)}）」を削除します。`,
+        () => {
+          state.extraIncomes = (state.extraIncomes || []).filter(x => x.id !== id);
+          saveState();
+          renderAll();
+          showToast('追加収入を削除しました');
         }
       );
     }
@@ -1636,6 +1922,7 @@ let memberSort = 'default'; // 'default' | 'uncollected' | 'department' | 'name'
               </div>
               <div class="text-xs space-y-1 text-slate-300 border-t sm:border-t-0 sm:border-l border-white/10 pt-3 sm:pt-0 sm:pl-4">
                 <div class="flex justify-between"><span>ATM引き出し・チャージ計:</span><span class="font-bold text-emerald-400">+${formatYen(calc.totalWithdrawals)}</span></div>
+                ${calc.totalDayCashExtraIncome > 0 ? `<div class="flex justify-between"><span>部費等の当日現金入金計:</span><span class="font-bold text-blue-300">+${formatYen(calc.totalDayCashExtraIncome)}</span></div>` : ''}
                 <div class="flex justify-between"><span>当日財布からの支出計:</span><span class="font-bold text-rose-400">-${formatYen(calc.totalDayCashSpent)}</span></div>
               </div>
               <div class="bg-white/10 rounded-2xl p-3">
@@ -1802,7 +2089,7 @@ let memberSort = 'default'; // 'default' | 'uncollected' | 'department' | 'name'
       // 右辺：全員への最終返金（相殺込み）合計 + 端数プール
       const leftSide = calc.expectedFundBalance;
       const rightSide = calc.sumFinalNet + calc.roundingPool;
-      const isBalanced = Math.round(leftSide) === Math.round(rightSide) && calc.zeroTargetExpenses.length === 0;
+      const isBalanced = Math.round(leftSide) === Math.round(rightSide) && calc.zeroTargetExpenses.length === 0 && calc.zeroTargetIncomes.length === 0;
 
       return `
         <div class="space-y-5">
@@ -1828,10 +2115,10 @@ let memberSort = 'default'; // 'default' | 'uncollected' | 'department' | 'name'
                         <span class="px-2 py-0.5 text-[10px] font-bold bg-amber-100 text-amber-800 rounded-full">欠席者</span>
                         <h3 class="text-base font-bold text-slate-900 inline ml-1.5">${escapeHtml(m.name)}</h3>
                       </div>
-                      <div class="flex items-center gap-3 text-xs sm:text-sm bg-amber-50 px-3 py-2 rounded-xl">
+                      <div class="flex items-center gap-2 sm:gap-3 flex-wrap text-xs sm:text-sm bg-amber-50 px-3 py-2 rounded-xl">
                         <span>集金 <b class="text-slate-800">${formatYen(res.collectedAmount)}</b></span>
-                        <span>−</span>
-                        <span>負担 <b class="text-rose-600">${formatYen(res.rawCost)}</b></span>
+                        ${res.incomeCredit > 0 ? `<span>＋ 補助 <b class="text-blue-600">${formatYen(res.incomeCredit)}</b></span>` : ''}
+                        <span>− 負担 <b class="text-rose-600">${formatYen(res.rawCost)}</b></span>
                         <span>＝</span>
                         <span class="font-bold text-indigo-700 text-base">返金 ${formatYen(res.finalNet)}</span>
                       </div>
@@ -1891,13 +2178,14 @@ let memberSort = 'default'; // 'default' | 'uncollected' | 'department' | 'name'
           <div class="rounded-2xl border-2 ${isBalanced ? 'border-emerald-300 bg-emerald-50/60' : 'border-rose-300 bg-rose-50'} p-4 sm:p-5">
             <div class="flex items-center justify-between gap-2">
               <h2 class="text-sm sm:text-base font-bold ${isBalanced ? 'text-emerald-900' : 'text-rose-900'}">
-                ${isBalanced ? '✅ 全体辻褄チェック：1円のズレもなく完全一致' : '⚠️ 検算エラー：割り勘対象が0人の支出があります'}
+                ${isBalanced ? '✅ 全体辻褄チェック：1円のズレもなく完全一致' : '⚠️ 検算エラー：対象者が0人の支出または追加収入があります'}
               </h2>
             </div>
             <div class="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
               <div class="bg-white/80 rounded-xl p-3 border border-slate-200/70 space-y-1">
                 <p class="font-bold text-slate-700 mb-1">① 会計の手元に残るべき残金</p>
-                <div class="flex justify-between"><span>事前集金総額</span><span class="font-semibold">${formatYen(calc.totalCollected)}</span></div>
+                <div class="flex justify-between"><span>メンバー事前集金総額</span><span class="font-semibold">${formatYen(calc.totalCollected)}</span></div>
+                ${calc.totalExtraIncome > 0 ? `<div class="flex justify-between"><span>＋ 追加収入（部費補助等）</span><span class="font-semibold text-blue-600">+${formatYen(calc.totalExtraIncome)}</span></div>` : ''}
                 <div class="flex justify-between"><span>− 合宿現金での支出</span><span class="font-semibold text-rose-600">-${formatYen(calc.totalCashExpenses)}</span></div>
                 <div class="flex justify-between"><span>− 個別精算済みの立て替え</span><span class="font-semibold text-rose-600">-${formatYen(calc.totalSettledAdvances)}</span></div>
                 <div class="flex justify-between pt-1 border-t border-slate-200 font-bold text-slate-900">
@@ -1942,7 +2230,7 @@ let memberSort = 'default'; // 'default' | 'uncollected' | 'department' | 'name'
                               ${!m.collected ? `<span class="px-1.5 py-0.5 text-[10px] font-bold bg-rose-100 text-rose-700 rounded-full">未集金</span>` : ''}
                             </div>
                             <p class="text-[11px] text-slate-500 mt-0.5">
-                              集金:${formatYen(res.collectedAmount)} / 負担:${formatYen(res.rawCost)} ${res.unsettledAdvance > 0 ? `/ 立替相殺:+${formatYen(res.unsettledAdvance)}` : ''}
+                              集金:${formatYen(res.collectedAmount)} ${res.incomeCredit > 0 ? `/ 補助還元:+${formatYen(res.incomeCredit)}` : ''} / 負担:${formatYen(res.rawCost)} ${res.unsettledAdvance > 0 ? `/ 立替相殺:+${formatYen(res.unsettledAdvance)}` : ''}
                             </p>
                           </div>
                         </div>
@@ -1962,16 +2250,29 @@ let memberSort = 'default'; // 'default' | 'uncollected' | 'department' | 'name'
                         </div>
                       </div>
 
-                      <!-- 負担内訳展開 -->
+                      <!-- 負担・還元内訳展開 -->
                       ${isExpanded ? `
-                        <div class="mt-3 ml-5 p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1.5 animate-fade-in">
-                          <p class="font-bold text-slate-700">負担額の内訳（計 ${res.breakdown.length}件）:</p>
-                          ${res.breakdown.length === 0 ? `<p class="text-slate-400">負担する支出はありません</p>` : res.breakdown.map(b => `
-                            <div class="flex justify-between text-slate-600">
-                              <span class="truncate pr-2">・${escapeHtml(b.title)} <span class="text-[10px] text-slate-400">(${formatYen(b.totalAmount)} ÷ ${b.targetCount}人)</span></span>
-                              <span class="font-semibold shrink-0">${formatYen(b.share)}</span>
+                        <div class="mt-3 ml-5 p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-2 animate-fade-in">
+                          ${res.incomeBreakdown && res.incomeBreakdown.length > 0 ? `
+                            <div class="space-y-1 pb-2 border-b border-slate-200">
+                              <p class="font-bold text-blue-700">部費補助・追加収入の還元（計 ${res.incomeBreakdown.length}件）:</p>
+                              ${res.incomeBreakdown.map(ib => `
+                                <div class="flex justify-between text-blue-700">
+                                  <span class="truncate pr-2">・${escapeHtml(ib.title)} <span class="text-[10px] text-blue-400">(${formatYen(ib.totalAmount)} ÷ ${ib.targetCount}人)</span></span>
+                                  <span class="font-semibold shrink-0">+${formatYen(ib.share)}</span>
+                                </div>
+                              `).join('')}
                             </div>
-                          `).join('')}
+                          ` : ''}
+                          <div class="space-y-1">
+                            <p class="font-bold text-slate-700">負担額の内訳（計 ${res.breakdown.length}件）:</p>
+                            ${res.breakdown.length === 0 ? `<p class="text-slate-400">負担する支出はありません</p>` : res.breakdown.map(b => `
+                              <div class="flex justify-between text-slate-600">
+                                <span class="truncate pr-2">・${escapeHtml(b.title)} <span class="text-[10px] text-slate-400">(${formatYen(b.totalAmount)} ÷ ${b.targetCount}人)</span></span>
+                                <span class="font-semibold shrink-0">-${formatYen(b.share)}</span>
+                              </div>
+                            `).join('')}
+                          </div>
                           <div class="pt-1.5 border-t border-slate-200 flex justify-between font-bold text-slate-800">
                             <span>厳密精算額（丸め前）</span>
                             <span>${res.rawNet >= 0 ? '返金 ' : '徴収 '}${Math.abs(Math.round(res.rawNet * 10) / 10).toLocaleString()}円</span>
@@ -2047,7 +2348,11 @@ let memberSort = 'default'; // 'default' | 'uncollected' | 'department' | 'name'
       lines.push(`お疲れ様でした！合宿の会計精算が完了しました。`);
       lines.push(``);
       lines.push(`■ 全体収支`);
-      lines.push(`・集金総額：${formatYen(calc.totalCollected)}`);
+      lines.push(`・メンバー集金総額：${formatYen(calc.totalCollected)}`);
+      if (calc.totalExtraIncome > 0) {
+        lines.push(`・追加収入（部費等）：+${formatYen(calc.totalExtraIncome)}`);
+        lines.push(`・総収入合計：${formatYen(calc.totalIncome)}`);
+      }
       lines.push(`・支出総額：${formatYen(calc.totalExpenses)}`);
       if (calc.roundingPool > 0) {
         lines.push(`・端数プール：${formatYen(calc.roundingPool)}（${state.roundingUnit}円単位丸め・サークル会計へ）`);

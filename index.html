@@ -81,6 +81,12 @@
 
       <!-- ヘッダーアクション -->
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button onclick="confirmResetBlank()" class="inline-flex items-center gap-1 px-2.5 py-2 text-xs sm:text-sm font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 rounded-xl transition active:scale-95">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+          </svg>
+          <span>データリセット</span>
+        </button>
         <button onclick="openSettingsModal()" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition active:scale-95">
           <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
@@ -116,7 +122,7 @@
         </div>
       </div>
       <button onclick="confirmResetBlank()" class="shrink-0 px-3.5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl shadow-sm transition active:scale-95">
-        まっさらから開始（春合宿用）
+        データリセット
       </button>
     </div>
 
@@ -177,6 +183,19 @@
       { id: 'other', label: 'その他・備品', color: 'bg-slate-100 text-slate-700' },
     ];
 
+    const DEPARTMENTS = [
+      '',
+      '写真学科',
+      '映画学科',
+      '美術学科',
+      'デザイン学科',
+      '文芸学科',
+      '音楽学科',
+      '放送学科',
+      '演劇学科',
+      'その他'
+    ];
+
     // =========================================================================
     // サンプルデータ生成（お風呂あり/なし、欠席者の観光代4,300円免除、ETC二重計上防止、立て替え、当日財布）
     // =========================================================================
@@ -189,13 +208,13 @@
         roundingUnit: 100, // 1, 10, 100
         actualWalletCash: 16200, // 当日財布の実際の中身（初期は理論値と一致させておく）
         members: [
-          { id: 'm1', name: '田中（幹事）', expectedFee: 20000, collected: true, collectedDate: '2026-03-01', paymentMethod: '現金', status: 'attending', refunded: false },
-          { id: 'm2', name: '佐藤', expectedFee: 20000, collected: true, collectedDate: '2026-03-02', paymentMethod: 'PayPay', status: 'attending', refunded: false },
-          { id: 'm3', name: '鈴木', expectedFee: 20000, collected: true, collectedDate: '2026-03-02', paymentMethod: '現金', status: 'attending', refunded: false },
-          { id: 'm4', name: '高橋', expectedFee: 20000, collected: true, collectedDate: '2026-03-03', paymentMethod: '振込', status: 'attending', refunded: false },
-          { id: 'm5', name: '伊藤', expectedFee: 20000, collected: true, collectedDate: '2026-03-04', paymentMethod: 'PayPay', status: 'attending', refunded: false },
-          { id: 'm6', name: '渡辺（当日欠席）', expectedFee: 20000, collected: true, collectedDate: '2026-03-01', paymentMethod: '現金', status: 'absent', refunded: false },
-          { id: 'm7', name: '山本', expectedFee: 20000, collected: false, collectedDate: '', paymentMethod: '現金', status: 'attending', refunded: false },
+          { id: 'm1', name: '田中（幹事）', department: '写真学科', expectedFee: 20000, collected: true, collectedDate: '2026-03-01', paymentMethod: '現金', status: 'attending', refunded: false },
+          { id: 'm2', name: '佐藤', department: '映画学科', expectedFee: 20000, collected: true, collectedDate: '2026-03-02', paymentMethod: 'PayPay', status: 'attending', refunded: false },
+          { id: 'm3', name: '鈴木', department: 'デザイン学科', expectedFee: 20000, collected: true, collectedDate: '2026-03-02', paymentMethod: '現金', status: 'attending', refunded: false },
+          { id: 'm4', name: '高橋', department: '写真学科', expectedFee: 20000, collected: true, collectedDate: '2026-03-03', paymentMethod: '振込', status: 'attending', refunded: false },
+          { id: 'm5', name: '伊藤', department: '文芸学科', expectedFee: 20000, collected: true, collectedDate: '2026-03-04', paymentMethod: 'PayPay', status: 'attending', refunded: false },
+          { id: 'm6', name: '渡辺（当日欠席）', department: '放送学科', expectedFee: 20000, collected: true, collectedDate: '2026-03-01', paymentMethod: '現金', status: 'absent', refunded: false },
+          { id: 'm7', name: '山本', department: '美術学科', expectedFee: 20000, collected: false, collectedDate: '', paymentMethod: '現金', status: 'attending', refunded: false },
         ],
         expenses: [
           {
@@ -304,7 +323,7 @@
 
     function createBlankData() {
       return {
-        campName: '春合宿 会計管理',
+        campName: '合宿会計',
         isSample: false,
         defaultFee: 20000,
         roundingUnit: 100,
@@ -627,7 +646,7 @@
     // =========================================================================
     // TAB 1: 名簿・集金管理
     // =========================================================================
-let memberSort = 'default'; // 'default' | 'uncollected' | 'name'
+let memberSort = 'default'; // 'default' | 'uncollected' | 'department' | 'name'
 
     function changeMemberSort(value) {
       memberSort = value;
@@ -646,6 +665,13 @@ let memberSort = 'default'; // 'default' | 'uncollected' | 'name'
         sortedMembers.sort((a, b) => a.name.localeCompare(b.name, 'ja'));
       } else if (memberSort === 'uncollected') {
         sortedMembers.sort((a, b) => Number(a.collected) - Number(b.collected));
+      } else if (memberSort === 'department') {
+        sortedMembers.sort((a, b) => {
+          const depA = a.department || 'んんん';
+          const depB = b.department || 'んんん';
+          const cmp = depA.localeCompare(depB, 'ja');
+          return cmp !== 0 ? cmp : a.name.localeCompare(b.name, 'ja');
+        });
       }
 
       return `
@@ -698,16 +724,20 @@ let memberSort = 'default'; // 'default' | 'uncollected' | 'name'
           ` : ''}
 
           <!-- アクションバー -->
-
-          <div class="flex items-center justify-between gap-2 pt-1">
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
             <h2 class="text-base font-bold text-slate-800">メンバー名簿（${totalMembers}名）</h2>
-            <div class="flex items-center gap-2">
-              <select onchange="changeMemberSort(this.value)" class="px-3 py-2.5 bg-white border border-slate-200 text-slate-700 text-xs sm:text-sm font-bold rounded-xl shadow-xs">
+            <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+              <select onchange="changeMemberSort(this.value)" class="px-2.5 sm:px-3 py-2.5 bg-white border border-slate-200 text-slate-700 text-xs sm:text-sm font-bold rounded-xl shadow-xs">
                 <option value="default" ${memberSort === 'default' ? 'selected' : ''}>登録順</option>
                 <option value="uncollected" ${memberSort === 'uncollected' ? 'selected' : ''}>未集金を上に</option>
+                <option value="department" ${memberSort === 'department' ? 'selected' : ''}>学科順</option>
                 <option value="name" ${memberSort === 'name' ? 'selected' : ''}>名前順</option>
               </select>
-              <button onclick="openMemberModal()" class="inline-flex items-center gap-1.5 px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold rounded-xl shadow-sm transition active:scale-95">
+              <button onclick="openBulkMemberModal()" class="inline-flex items-center gap-1 px-3 py-2.5 bg-white border border-indigo-200 hover:bg-indigo-50 text-indigo-700 text-xs sm:text-sm font-bold rounded-xl shadow-xs transition active:scale-95">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+                一括追加
+              </button>
+              <button onclick="openMemberModal()" class="inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold rounded-xl shadow-sm transition active:scale-95">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
                 メンバー追加
               </button>
@@ -734,8 +764,12 @@ let memberSort = 'default'; // 'default' | 'uncollected' | 'name'
                   <div class="rounded-2xl border ${borderClass} p-4 shadow-xs transition">
                     <div class="flex items-start justify-between gap-2">
                       <div class="min-w-0">
-                        <div class="flex items-center gap-2 flex-wrap">
+                        <div class="flex items-center gap-1.5 flex-wrap">
                           <h3 class="font-bold text-slate-900 text-base truncate">${escapeHtml(m.name)}</h3>
+                          ${m.department
+                            ? `<span class="px-2 py-0.5 text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-100 rounded-full">${escapeHtml(m.department)}</span>`
+                            : ''
+                          }
                           ${isAbsent
                             ? `<span class="px-2 py-0.5 text-[11px] font-bold bg-amber-100 text-amber-800 rounded-full">欠席</span>`
                             : `<span class="px-2 py-0.5 text-[11px] font-bold bg-slate-100 text-slate-600 rounded-full">参加</span>`
@@ -852,6 +886,13 @@ let memberSort = 'default'; // 'default' | 'uncollected' | 'name'
       showToast('基本集金額を更新しました');
     }
 
+    function renderDepartmentOptions(selectedDep = '') {
+      return DEPARTMENTS.map(dep => {
+        const label = dep === '' ? '未設定（選択なし）' : dep;
+        return `<option value="${escapeHtml(dep)}" ${selectedDep === dep ? 'selected' : ''}>${escapeHtml(label)}</option>`;
+      }).join('');
+    }
+
     function openMemberModal(editId = null) {
       const m = editId ? state.members.find(x => x.id === editId) : null;
       openModal(`
@@ -863,6 +904,12 @@ let memberSort = 'default'; // 'default' | 'uncollected' | 'name'
           <div>
             <label class="block text-xs font-bold text-slate-600 mb-1">名前 *</label>
             <input type="text" id="m-name" value="${m ? escapeHtml(m.name) : ''}" placeholder="例：山田 太郎（2年）" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none text-sm">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">学科（任意）</label>
+            <select id="m-department" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none text-sm bg-white">
+              ${renderDepartmentOptions(m ? (m.department || '') : '')}
+            </select>
           </div>
           <div class="grid grid-cols-2 gap-3">
             <div>
@@ -908,6 +955,7 @@ let memberSort = 'default'; // 'default' | 'uncollected' | 'name'
     function saveMember(e, editId) {
       e.preventDefault();
       const name = document.getElementById('m-name').value.trim();
+      const department = document.getElementById('m-department').value;
       const expectedFee = Number(document.getElementById('m-fee').value) || 0;
       const status = document.getElementById('m-status').value;
       const collected = document.getElementById('m-collected').checked;
@@ -919,12 +967,13 @@ let memberSort = 'default'; // 'default' | 'uncollected' | 'name'
       if (editId) {
         const m = state.members.find(x => x.id === editId);
         if (m) {
-          Object.assign(m, { name, expectedFee, status, collected, collectedDate, paymentMethod });
+          Object.assign(m, { name, department, expectedFee, status, collected, collectedDate, paymentMethod });
         }
       } else {
         state.members.push({
           id: generateId('m'),
           name,
+          department,
           expectedFee,
           status,
           collected,
@@ -937,6 +986,104 @@ let memberSort = 'default'; // 'default' | 'uncollected' | 'name'
       closeModal();
       renderAll();
       showToast(editId ? 'メンバー情報を更新しました' : `${name}さんを追加しました`);
+    }
+
+    function parseBulkNames(rawText) {
+      return rawText
+        .split(/\r?\n/)
+        .map(line => line.replace(/^[\s・•\-\*\d\.．\)）]+/, '').trim())
+        .filter(line => line.length > 0);
+    }
+
+    function updateBulkPreview() {
+      const textarea = document.getElementById('bulk-names');
+      const countEl = document.getElementById('bulk-count-preview');
+      if (!textarea || !countEl) return;
+      const names = parseBulkNames(textarea.value);
+      countEl.textContent = `${names.length}名`;
+    }
+
+    function openBulkMemberModal() {
+      openModal(`
+        <div class="p-5 border-b border-slate-100 flex items-center justify-between">
+          <h3 class="font-bold text-slate-900">📋 メンバーを一括追加</h3>
+          <button onclick="closeModal()" class="text-slate-400 hover:text-slate-600 p-1">✕</button>
+        </div>
+        <form onsubmit="saveBulkMembers(event)" class="p-5 space-y-4 overflow-y-auto">
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="text-xs font-bold text-slate-600">名前リスト（改行区切りで貼り付け）*</label>
+              <span class="text-xs font-bold text-indigo-600">認識中: <span id="bulk-count-preview">0名</span></span>
+            </div>
+            <textarea id="bulk-names" rows="6" oninput="updateBulkPreview()" placeholder="LINEのノートやメモ帳の名簿をそのまま貼り付けてください&#10;例：&#10;田中 太郎&#10;佐藤 花子&#10;鈴木 一郎" required class="w-full p-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none text-sm leading-relaxed"></textarea>
+            <p class="text-[11px] text-slate-400 mt-1">※先頭の番号（1. や ・ など）や空行は自動で整理されます。</p>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">共通の学科（任意）</label>
+              <select id="bulk-department" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm bg-white">
+                ${renderDepartmentOptions('')}
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">事前集金額（円）*</label>
+              <input type="number" id="bulk-fee" value="${state.defaultFee}" min="0" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-bold">
+            </div>
+          </div>
+
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
+            <label class="flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-800 cursor-pointer">
+              <input type="checkbox" id="bulk-collected" class="w-4 h-4 rounded text-emerald-600">
+              全員「集金済み」として登録する
+            </label>
+            <select id="bulk-method" class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs bg-white">
+              <option value="現金">現金</option>
+              <option value="PayPay">PayPay</option>
+              <option value="振込">振込</option>
+            </select>
+          </div>
+
+          <div class="flex gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-bold text-sm">キャンセル</button>
+            <button type="submit" class="flex-1 py-2.5 rounded-xl bg-indigo-600 text-white font-bold text-sm">まとめて登録</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function saveBulkMembers(e) {
+      e.preventDefault();
+      const rawText = document.getElementById('bulk-names').value;
+      const names = parseBulkNames(rawText);
+      if (names.length === 0) {
+        showToast('追加する名前を入力してください', 'error');
+        return;
+      }
+      const department = document.getElementById('bulk-department').value;
+      const expectedFee = Number(document.getElementById('bulk-fee').value) || 0;
+      const collected = document.getElementById('bulk-collected').checked;
+      const collectedDate = collected ? getTodayStr() : '';
+      const paymentMethod = document.getElementById('bulk-method').value;
+
+      names.forEach(name => {
+        state.members.push({
+          id: generateId('m'),
+          name,
+          department,
+          expectedFee,
+          status: 'attending',
+          collected,
+          collectedDate,
+          paymentMethod,
+          refunded: false
+        });
+      });
+
+      saveState();
+      closeModal();
+      renderAll();
+      showToast(`${names.length}名のメンバーを一括追加しました！`);
     }
 
     function confirmDeleteMember(id) {
@@ -1967,7 +2114,7 @@ let memberSort = 'default'; // 'default' | 'uncollected' | 'name'
               🧪 サンプルデータを読み込む（お試し用）
             </button>
             <button onclick="confirmResetBlank()" class="w-full py-2.5 px-3 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold rounded-xl">
-              🗑️ 全データを消去してまっさらから開始（春合宿用）
+              🗑️ データリセット（全データを消去して空にする）
             </button>
           </div>
         </div>
@@ -2032,14 +2179,14 @@ let memberSort = 'default'; // 'default' | 'uncollected' | 'name'
 
     function confirmResetBlank() {
       openConfirmModal(
-        'まっさらな状態で開始しますか？',
-        '現在のメンバー・支出・財布データがすべて消去され、春合宿用の空データになります。',
+        'データをリセットしますか？',
+        '現在のメンバー・支出・財布データがすべて消去され、0人・0円の空データになります。',
         () => {
           state = createBlankData();
           saveState();
           currentTab = 'members';
           renderAll();
-          showToast('まっさらな状態で開始しました！メンバーを追加しましょう');
+          showToast('データをリセットしました！');
         }
       );
     }
